@@ -92,10 +92,12 @@ The MOCKA system can be configured via default parameters in the wrapper script 
 
 | Option | Description |
 | :--- | :--- |
-| `-version` | Print the compiler's name and version number and exit. |
+| `-version` | Print the compiler's name and version number and exits. |
 | `-warn` / `-nowarn` | Enable or disable compiler warning messages. |
 | `-elf` / `-noelf` | Enable or disable ELF-conformant AT&T assembly generation (default on Linux and BSD). |
 | `-mach` / `-nomach` | Enable or disable Mach-O-conformant AT&T assembly generation (default on macOS). |
+
+The `-elf` and `-mach` options are mutually exclusive.
 
 ### Installation and Path Parameters
 
