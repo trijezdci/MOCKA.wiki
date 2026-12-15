@@ -50,7 +50,7 @@ Source and compiled modules can be organized into directory-backed libraries on 
 
 ## 1.5 Acknowledgements
 
-MOCKA was created between 1988 and 1992 by Friedrich-Wilhelm Schröer, Franz Engelmann, Dirk Schwarz-Hertzner, Helmut Emmelmann, and Jürgen Vollmer at the former GMD research center at the University of Karlsruhe. Following the dissolution of GMD, the open-source i386 release was updated and maintained by Christian Maurer, and since 2018 by Benjamin Kowarsch, who modernized the compiler and ported it to AMD64 (`amd64(PIM)`) as a stepping stone toward the upcoming MOCKA64 toolchain.
+MOCKA was created between 1988 and 1992 by Friedrich-Wilhelm Schröer, Franz Engelmann, Dirk Schwarz-Hertzner, Helmut Emmelmann, and Jürgen Vollmer at the former GMD research center at the University of Karlsruhe. Following the dissolution of GMD, the open-source i386 release was updated and maintained by Christian Maurer, and since 2018 by Benjamin Kowarsch, who modernized the compiler and ported it to AMD64 in 2026.
 
 ---
 
