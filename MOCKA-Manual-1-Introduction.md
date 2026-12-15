@@ -6,7 +6,7 @@
 
 Readers looking for a quick, hands-on walkthrough rather than technical specifications may jump straight to [Appendix A](/trijezdci/MOCKA/wiki/MOCKA-Manual-A-Example-1), which demonstrates a basic interactive session.
 
-## 1.1.2 Background
+### 1.1.2 Background
 
 MOCKA (Modula-2 COmpiler Karlsruhe) implements Modula-2 according to the third edition of Niklaus Wirth's *Programming in Modula-2* (PIM3) [Wir85], revised following the recommendations in the paper *[On the Maintenance of Classic Modula-2 Compilers](https://arxiv.org)* [Kow18], and extended with modern facilities, including 64-bit platform support.
 
