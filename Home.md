@@ -8,11 +8,9 @@
 * 1.1 Pre-Preliminary
 * 1.2 Preliminary
 * 1.3 Supported Systems
-* 1.4 Compilation Speed
-* 1.5 Optimizer
-* 1.6 Debugger
-* 1.7 Libraries and Utilities
-* 1.8 Acknowledgements
+* 1.4 Debugger
+* 1.5 Libraries and Utilities
+* 1.6 Acknowledgements
 
 ### [Chapter 2 : MOCKA Reference Manual](User-Manual-(2)-:-MOCKA-Reference-Manual)
 * 2.1 The Compiler
