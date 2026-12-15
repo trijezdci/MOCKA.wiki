@@ -92,7 +92,8 @@ The MOCKA system can be configured via default parameters in the wrapper script 
 
 | Option | Description |
 | :--- | :--- |
-| `-version` | Print the compiler's name and version number and exits. |
+| `-version` | Print the compiler's name and version number and exit. |
+| `-info` | Display the current options and system installation parameters. |
 | `-warn` / `-nowarn` | Enable or disable compiler warning messages. |
 | `-elf` / `-noelf` | Enable or disable ELF-conformant AT&T assembly generation (default on Linux and BSD). |
 | `-mach` / `-nomach` | Enable or disable Mach-O-conformant AT&T assembly generation (default on macOS). |
@@ -132,7 +133,7 @@ Pragmas are instructions to the compiler used to control code generation, runtim
 | `static` / `nostatic` | `nostatic` | Link the resulting executable statically (`static`) or dynamically (`nostatic`). |
 | `g` / `nog` | `g` | Enable or disable generation of debugging symbol information. |
 | `blip` / `noblip` | `blip` | Enable or disable progress counting of processed procedures during semantic analysis. |
-| `info` | — | Display the current settings of system installation parameters and active pragmas. |
+
 
 ### Pragma Syntax
 
