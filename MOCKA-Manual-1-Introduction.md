@@ -2,38 +2,49 @@
 
 ## 1.1 Pre-Preliminary
 
-Readers looking for a quick, hands-on walkthrough rather than technical specifications should jump straight to [Appendix A](/trijezdci/MOCKA/wiki/MOCKA-Manual-A-Example-1), which demonstrates a basic interactive session.
+Readers looking for a quick, hands-on walkthrough rather than technical specifications may jump straight to [Appendix A](/trijezdci/MOCKA/wiki/MOCKA-Manual-A-Example-1), which demonstrates a basic interactive session.
 
 ## 1.2 Preliminary
 
-MOCKA (Modula Compiler Karlsruhe) implements Modula-2 according to the third edition of Niklaus Wirth's *Programming in Modula-2* (PIM3) [Wir85], revised following the recommendations in the paper *[On the Maintenance of Classic Modula-2 Compilers](https://arxiv.org)* [Kow18], and extended with modern 64-bit capabilities.
+MOCKA (Modula-2 COmpiler Karlsruhe) implements Modula-2 according to the third edition of Niklaus Wirth's *Programming in Modula-2* (PIM3) [Wir85], revised following the recommendations in the paper *[On the Maintenance of Classic Modula-2 Compilers](https://arxiv.org)* [Kow18], and extended with modern facilities, including 64-bit platform support.
 
-The toolchain comprises a compiler, a binder, and an interactive environment featuring an integrated make utility. Targeting AMD x86-64 hardware, the compiler emits AT&T-syntax assembly that gets assembled into native ELF or Mach-O binaries. The binder then verifies object file consistency, generates module startup routines, and calls the host linker to build the final executable.
+The toolchain is comprised of a compiler, a binder, and an interactive environment featuring an integrated make utility. Targeting AMD x86-64 hardware, the compiler emits AT&T-syntax assembly that gets assembled into native ELF or Mach-O binaries. The binder then verifies object file consistency, generates module startup routines, and calls the host linker to build the final executable.
 
-Users can invoke these tools individually from the command line (such as in build scripts) or work inside the interactive session mode. In session mode, the built-in make facility resolves module dependencies and handles compilation ordering automatically, eliminating the need for external Makefiles.
+Users can invoke these tools individually from the command line (such as in build scripts) or work inside an interactive shell. In shell mode, the built-in make facility resolves module dependencies and handles compilation ordering automatically, eliminating the need for external Makefiles.
 
 ## 1.3 Supported Systems
 
-The `amd64(PIM)` release targets **AMD x86-64** processors across three Unix-like operating system families:
+### 1.3.1 64-bit AMD64
+
+The `amd64(PIM)` release (ver2612) supports the following **AMD x86-64** based POSIX operating system families:
 
 * **Linux:** ELF binary format with AT&T syntax assembly
 * **BSD (FreeBSD, OpenBSD, NetBSD):** ELF binary format with AT&T syntax assembly
 * **macOS:** Mach-O binary format with AT&T syntax assembly
 
-*(Older 32-bit platforms supported in the original 1990s GMD distribution—such as i386, MIPS, SPARC, MC68020, VAX, and Transputer—are retired in this branch.)*
+### 1.3.2 32-bit i386
+
+The `x86(PIM)` release (ver2610) supports **Intel x86** based Linux operating systems:
+* **32-bit Linux:** ELF binary format with AT&T syntax assembly
+
+It is the last and final 32-bit release and has feature parity with the current 64-bit release for AMD64 (version 2612).
+
+*Other 32-bit platforms supported in the original 1990s GMD distribution are no longer supported.*
 
 ## 1.4 Debugger
 
-MOCKA emits debugging symbols compatible with standard debuggers like `gdb` and `lldb`. *(Full DWARF v4 support remains a work in progress.)*
+The compiler provides full STABS debugging support on Linux and basic DWARF support on BSD and macOS.
+
+Full DWARF v4 support on all three platforms is planned but remains a TO DO item.
 
 ## 1.5 Libraries and Utilities
 
 Source and compiled modules can be organized into directory-backed libraries on the host file system. Alongside standard libraries covering math, formatted and raw I/O, dynamic allocation, strings, and OS system calls, the release bundles four command-line tools:
 
-* **m2te:** Template engine for Modula-2
-* **Formatter:** Automated source code formatter
-* **SyntaxViz:** Generator for EBNF syntax diagrams
-* **Migration Utility:** Source translator for updating legacy syntax (such as octal literals and `~`, `&`, or `<>` synonyms)
+* **m2te:** The Modula-2 template engine
+* **Formatter:** An source code formatter
+* **SyntaxViz:** A generator for rendering syntax diagrams from EBNF
+* **Delouser:** A source code translator for updating legacy syntax
 
 ## 1.6 Acknowledgements
 
