@@ -6,9 +6,9 @@
 - [BasicIO](#basicio)
 - [ByteIO](#byteio)
 - [Clock](#clock)
+- [Curses](#curses)
 - [ErrNumbers](#errnumbers)
 - [InOut](#inout)
-- [M2Tk](#m2tk)
 - [MathLib](#mathlib)
 - [MemPools](#mempools)
 - [NumConv](#numconv)
@@ -16,7 +16,6 @@
 - [Signals](#signals)
 - [Storage](#storage)
 - [Strings](#strings)
-- [Strings1](#strings1)
 - [SysLib.bsd](#syslib.bsd)
 - [SysLib.darwin](#syslib.darwin)
 - [SysLib.linux](#syslib.linux)
@@ -196,6 +195,190 @@ DEFINITION MODULE Clock;
       (* Return system time since last 'ResetClock' *)
 
 END Clock.
+```
+
+## Curses
+
+```modula-2
+DEFINITION MODULE Curses;
+
+(* Modula-2 Interface to the Curses Library *)
+
+(* ---------------------------------------------------------------------------
+ * Curses Status
+ * ------------------------------------------------------------------------ *)
+
+TYPE Status = ( Success, Failure ); (* we may add more specifics later *)
+
+(* ---------------------------------------------------------------------------
+ * Curses Modes
+ * ------------------------------------------------------------------------ *)
+
+TYPE Mode = ( Raw, CBreak );
+    
+(* ---------------------------------------------------------------------------
+ * function:  Curses.Init( status )
+ * ---------------------------------------------------------------------------
+ *
+ * Initialises the curses system and returns the status in <status>. *)
+
+PROCEDURE Init ( VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.SetMode(mode)
+ * ---------------------------------------------------------------------------
+ *
+ * Sets the mode of the curses system to <mode>. *)
+
+PROCEDURE SetMode ( mode : Mode );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.mode()
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the mode of the curses system. *)
+ 
+PROCEDURE mode () : Mode;
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.maxRows()
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the number of rows of the virtual terminal. *)
+ 
+PROCEDURE maxRows () : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.maxCols()
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the number of columns of the virtual terminal. *)
+ 
+PROCEDURE maxCols () : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.SetCursor(row, col, status)
+ * ---------------------------------------------------------------------------
+ *
+ * Sets the cursor to the position denoted by <row> and <col> and returns the
+ * status in <status>. *)
+
+PROCEDURE SetCursor ( row, col : CARDINAL; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.row
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the row of the current cursor position. *)
+
+PROCEDURE row () : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.col
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the column of the current cursor position. *)
+
+PROCEDURE col () : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.PutChar(ch, status)
+ * ---------------------------------------------------------------------------
+ *
+ * Writes character <ch> to the virtual terminal and returns the status in
+ * <status>. *)
+
+PROCEDURE PutChar ( ch : CHAR; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.GetChar(ch, status)
+ * ---------------------------------------------------------------------------
+ *
+ * Reads one character from the virtual terminal. Returns the character in
+ * <ch> and the status in <status>. *)
+
+PROCEDURE GetChar ( VAR ch : CHAR; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.PutString(str, status)
+ * ---------------------------------------------------------------------------
+ *
+ * Writes character string <str> to the virtual terminal and returns the
+ * status in <status>. *)
+
+PROCEDURE PutString ( str : ARRAY OF CHAR; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.GetString(str, status)
+ * ---------------------------------------------------------------------------
+ *
+ * Reads a character string from the virtual terminal. Returns the string in
+ * <str> and returns the status in <status>. *)
+
+PROCEDURE GetString ( VAR str : ARRAY OF CHAR; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.Refresh( status )
+ * ---------------------------------------------------------------------------
+ *
+ * Refreshes the output terminal and returns the status in <status>. *)
+
+PROCEDURE Refresh ( VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.WriteChar(ch, status)
+ * ---------------------------------------------------------------------------
+ *
+ * Writes character <ch> to the virtual terminal, calls refresh and returns the
+ * status in <status>. *)
+
+PROCEDURE WriteChar ( ch : CHAR; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.WriteString(str, status)
+ * ---------------------------------------------------------------------------
+ *
+ * Writes character string <str> to the virtual terminal, calls refresh and
+ * returns the status in <status>. *)
+
+PROCEDURE WriteString ( str : ARRAY OF CHAR; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.Clear(status)
+ * ---------------------------------------------------------------------------
+ *
+ * Fills the entire virtual terminal with whitespace and returns the status in
+ * <status>. *)
+
+PROCEDURE Clear ( VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.ClearToEOL(status)
+ * ---------------------------------------------------------------------------
+ *
+ * Fills the virtual terminal starting at the current cursor position to the
+ * end of the line with whitespace and returns the status in <status>. *)
+
+PROCEDURE ClearToEOL ( VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.ClearToBottom(status)
+ * ---------------------------------------------------------------------------
+ *
+ * Fills the virtual terminal starting from the current line to the bottom of
+ * the terminal with whitespace and returns the status in <status>. *)
+
+PROCEDURE ClearToBottom ( VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  Curses.End(status)
+ * ---------------------------------------------------------------------------
+ *
+ * Ends the use of the curses system and returns the status in <status>. *)
+
+PROCEDURE End ( VAR status : Status );
+
+END Curses.
 ```
 
 ## ErrNumbers
@@ -995,6 +1178,55 @@ FOREIGN DEFINITION MODULE SysLib;
    PROCEDURE abort ();
 
 END SysLib.
+```
+
+## TclTk
+
+```modula-2
+FOREIGN DEFINITION MODULE TclTk;
+
+(* Interface to the Tcl/Tk C Library (libtcl, libtk) *)
+
+FROM SYSTEM IMPORT ADDRESS ;
+FROM Arguments IMPORT ArgTable ;
+
+CONST
+  TCL_OK       = 0;
+  TCL_ERROR    = 1;
+  TCL_RETURN   = 2;
+  TCL_BREAK    = 3;
+  TCL_CONTINUE = 4;
+
+TYPE
+  TclInterp     = ADDRESS;
+  ClientData    = ADDRESS;
+  TclArgv       = ArgTable;
+  TclCmdProc    = PROCEDURE ( ClientData, TclInterp, INTEGER, TclArgv ) : INTEGER;
+  TclDeleteProc = PROCEDURE ( ClientData );
+  TclFreeProc   = PROCEDURE ( ADDRESS );
+
+PROCEDURE Tcl_CreateInterp () : TclInterp;
+PROCEDURE Tcl_DeleteInterp ( interp : TclInterp );
+PROCEDURE Tcl_Init  (interp : TclInterp ) : INTEGER;
+PROCEDURE Tk_Init ( interp : TclInterp ) : INTEGER;
+
+PROCEDURE Tcl_Eval ( interp : TclInterp; script : ADDRESS ) : INTEGER;
+PROCEDURE Tcl_EvalFile ( interp : TclInterp; fileName : ADDRESS ) : INTEGER;
+PROCEDURE Tcl_GetStringResult ( interp : TclInterp ) : ADDRESS;
+PROCEDURE Tcl_SetResult ( interp : TclInterp; result : ADDRESS; freeProc : TclFreeProc );
+
+PROCEDURE Tcl_CreateCommand
+  ( interp     : TclInterp ;
+    cmdName    : ADDRESS ;
+    proc       : TclCmdProc ;
+    clientData : ClientData ;
+    deleteProc : TclDeleteProc ) : ADDRESS;
+
+PROCEDURE Tcl_DeleteCommand ( interp : TclInterp; cmdName : ADDRESS ) : INTEGER;
+
+PROCEDURE Tk_MainLoop ();
+
+END TclTk.
 ```
 
 ## TextIO
