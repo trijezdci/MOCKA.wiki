@@ -208,16 +208,31 @@ DEFINITION MODULE Curses;
  * Curses Status
  * ------------------------------------------------------------------------ *)
 
-TYPE Status = ( Success, Failure ); (* we may add more specifics later *)
+TYPE Status =
+  ( Success,            (* Operation completed successfully *)
+    Failure,            (* General or underlying ncurses error *)
+    NotInitialised,     (* Use before Init or after End *)
+    AlreadyInitialised, (* Init called when already active *)
+    OutOfBounds,        (* Cursor row/col >= maxRows/maxCols *)
+    NoInput );          (* Non-blocking read returned no key *)
+
 
 (* ---------------------------------------------------------------------------
- * Curses Modes
+ * Curses Modes, Attributes & Keys
  * ------------------------------------------------------------------------ *)
 
-TYPE Mode = ( Raw, CBreak );
+TYPE Mode = ( Cooked, CBreak, Raw );
+
+TYPE Attribute = ( Normal, Bold, Underline, Reverse );
+
+TYPE Key =
+  ( KeyChar, KeyUp, KeyDown, KeyLeft, KeyRight, KeyHome, KeyEnd,
+    KeyPageUp, KeyPageDown, KeyBackspace, KeyDelete, KeyEnter, KeyEscape,
+    KeyF1, KeyF2, KeyF3, KeyF4, KeyF5, KeyF6, KeyF7, KeyF8, KeyF9, KeyF10,
+    KeyF11, KeyF12, KeyNone ); (* KeyNone when non-blocking and no input *)
     
 (* ---------------------------------------------------------------------------
- * function:  Curses.Init( status )
+ * procedure:  Curses.Init( status )
  * ---------------------------------------------------------------------------
  *
  * Initialises the curses system and returns the status in <status>. *)
@@ -225,156 +240,70 @@ TYPE Mode = ( Raw, CBreak );
 PROCEDURE Init ( VAR status : Status );
 
 (* ---------------------------------------------------------------------------
- * function:  Curses.SetMode(mode)
- * ---------------------------------------------------------------------------
- *
- * Sets the mode of the curses system to <mode>. *)
+ * Input Control
+ * ------------------------------------------------------------------------ *)
 
 PROCEDURE SetMode ( mode : Mode );
-
-(* ---------------------------------------------------------------------------
- * function:  Curses.mode()
- * ---------------------------------------------------------------------------
- *
- * Returns the mode of the curses system. *)
- 
 PROCEDURE mode () : Mode;
 
-(* ---------------------------------------------------------------------------
- * function:  Curses.maxRows()
- * ---------------------------------------------------------------------------
- *
- * Returns the number of rows of the virtual terminal. *)
- 
-PROCEDURE maxRows () : CARDINAL;
+PROCEDURE SetEcho     ( enable : BOOLEAN; VAR status : Status );
+PROCEDURE SetKeypad   ( enable : BOOLEAN; VAR status : Status );
+PROCEDURE SetBlocking ( enable : BOOLEAN; VAR status : Status );
 
 (* ---------------------------------------------------------------------------
- * function:  Curses.maxCols()
- * ---------------------------------------------------------------------------
- *
- * Returns the number of columns of the virtual terminal. *)
- 
+ * Cursor Appearance
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE SetCursorVisible ( visible : BOOLEAN; VAR status : Status );
+PROCEDURE SetAttribute     ( attr : Attribute; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Extended Key Input 
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE GetKey ( VAR key : Key; VAR ch : CHAR; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Positioning 
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE maxRows () : CARDINAL;
 PROCEDURE maxCols () : CARDINAL;
 
-(* ---------------------------------------------------------------------------
- * function:  Curses.SetCursor(row, col, status)
- * ---------------------------------------------------------------------------
- *
- * Sets the cursor to the position denoted by <row> and <col> and returns the
- * status in <status>. *)
-
 PROCEDURE SetCursor ( row, col : CARDINAL; VAR status : Status );
-
-(* ---------------------------------------------------------------------------
- * function:  Curses.row
- * ---------------------------------------------------------------------------
- *
- * Returns the row of the current cursor position. *)
-
 PROCEDURE row () : CARDINAL;
-
-(* ---------------------------------------------------------------------------
- * function:  Curses.col
- * ---------------------------------------------------------------------------
- *
- * Returns the column of the current cursor position. *)
-
 PROCEDURE col () : CARDINAL;
 
 (* ---------------------------------------------------------------------------
- * function:  Curses.PutChar(ch, status)
- * ---------------------------------------------------------------------------
- *
- * Writes character <ch> to the virtual terminal and returns the status in
- * <status>. *)
+ * Buffered I/O
+ * ------------------------------------------------------------------------ *)
 
 PROCEDURE PutChar ( ch : CHAR; VAR status : Status );
-
-(* ---------------------------------------------------------------------------
- * function:  Curses.GetChar(ch, status)
- * ---------------------------------------------------------------------------
- *
- * Reads one character from the virtual terminal. Returns the character in
- * <ch> and the status in <status>. *)
-
 PROCEDURE GetChar ( VAR ch : CHAR; VAR status : Status );
-
-(* ---------------------------------------------------------------------------
- * function:  Curses.PutString(str, status)
- * ---------------------------------------------------------------------------
- *
- * Writes character string <str> to the virtual terminal and returns the
- * status in <status>. *)
-
 PROCEDURE PutString ( str : ARRAY OF CHAR; VAR status : Status );
-
-(* ---------------------------------------------------------------------------
- * function:  Curses.GetString(str, status)
- * ---------------------------------------------------------------------------
- *
- * Reads a character string from the virtual terminal. Returns the string in
- * <str> and returns the status in <status>. *)
-
 PROCEDURE GetString ( VAR str : ARRAY OF CHAR; VAR status : Status );
-
-(* ---------------------------------------------------------------------------
- * function:  Curses.Refresh( status )
- * ---------------------------------------------------------------------------
- *
- * Refreshes the output terminal and returns the status in <status>. *)
-
 PROCEDURE Refresh ( VAR status : Status );
 
 (* ---------------------------------------------------------------------------
- * function:  Curses.WriteChar(ch, status)
- * ---------------------------------------------------------------------------
- *
- * Writes character <ch> to the virtual terminal, calls refresh and returns the
- * status in <status>. *)
+ * Unbuffered I/O
+ * ------------------------------------------------------------------------ *)
 
 PROCEDURE WriteChar ( ch : CHAR; VAR status : Status );
-
-(* ---------------------------------------------------------------------------
- * function:  Curses.WriteString(str, status)
- * ---------------------------------------------------------------------------
- *
- * Writes character string <str> to the virtual terminal, calls refresh and
- * returns the status in <status>. *)
-
 PROCEDURE WriteString ( str : ARRAY OF CHAR; VAR status : Status );
 
 (* ---------------------------------------------------------------------------
- * function:  Curses.Clear(status)
- * ---------------------------------------------------------------------------
- *
- * Fills the entire virtual terminal with whitespace and returns the status in
- * <status>. *)
+ * Clearance
+ * ------------------------------------------------------------------------ *)
 
-PROCEDURE Clear ( VAR status : Status );
+PROCEDURE Erase ( VAR status : Status );
 
-(* ---------------------------------------------------------------------------
- * function:  Curses.ClearToEOL(status)
- * ---------------------------------------------------------------------------
- *
- * Fills the virtual terminal starting at the current cursor position to the
- * end of the line with whitespace and returns the status in <status>. *)
-
-PROCEDURE ClearToEOL ( VAR status : Status );
-
-(* ---------------------------------------------------------------------------
- * function:  Curses.ClearToBottom(status)
- * ---------------------------------------------------------------------------
- *
- * Fills the virtual terminal starting from the current line to the bottom of
- * the terminal with whitespace and returns the status in <status>. *)
-
+PROCEDURE Clear         ( VAR status : Status );
+PROCEDURE ClearToEOL    ( VAR status : Status );
 PROCEDURE ClearToBottom ( VAR status : Status );
 
 (* ---------------------------------------------------------------------------
- * function:  Curses.End(status)
- * ---------------------------------------------------------------------------
- *
- * Ends the use of the curses system and returns the status in <status>. *)
+ * End Session
+ * ------------------------------------------------------------------------ *)
 
 PROCEDURE End ( VAR status : Status );
 
