@@ -350,6 +350,7 @@ DEFINITION MODULE InOut;
 END InOut.
 ```
 
+## MathLib
 
 ```modula-2
 DEFINITION MODULE MathLib;
@@ -466,6 +467,8 @@ DEFINITION MODULE NumConv;
 
 END NumConv.
 ```
+
+## RealConv
 
 ```modula2
 DEFINITION MODULE RealConv;
@@ -1150,5 +1153,8 @@ FROM SysLib IMPORT timeT;
 PROCEDURE getmtime(path: ADDRESS): timeT;
 
 END miscc.
-
 ```
+
+---
+
+[« Chapter 3 : Implementation](/trijezdci/MOCKA/wiki/MOCKA-Manual-3-Implementation) | [Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 5 : Utilities »](/trijezdci/MOCKA/wiki/MOCKA-Manual-5-Utilities)
