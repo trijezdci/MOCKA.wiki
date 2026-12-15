@@ -39,13 +39,13 @@ The type `BYTE`, exported from module `SYSTEM`, represents an individually addre
 ### 3.1.5 Private Modules and Re-Export on Import
 * **Private Modules (`PRIVATE TO`):** A definition module may restrict visibility to an explicit list of client modules:
 
-```modula2
+```modula-2
 DEFINITION MODULE PrivateAPI PRIVATE TO ClientA, ClientB, ClientC;
 (* This module can only be imported by ClientA, ClientB, and ClientC *)
 ```
 * **Re-Export on Import (`+`):** Imported modules or identifiers may be re-exported by appending `+` to the module name in an `IMPORT` list:
 
-```modula2
+```modula-2
 IMPORT Foo+, Bar+, Baz;
 (* Foo and Bar are re-exported; Baz is imported only *)
 ```
