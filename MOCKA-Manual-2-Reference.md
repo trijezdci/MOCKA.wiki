@@ -146,3 +146,6 @@ Pragmas are instructions to the compiler used to control code generation, runtim
   %norange
   ```
 
+---
+
+[« Chapter 1 : Introduction](/trijezdci/MOCKA/wiki/MOCKA-Manual-1-Introduction) | [Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 3 : The Modula-2 Implementation »](/trijezdci/MOCKA/wiki/MOCKA-Manual-3-Implementation)
