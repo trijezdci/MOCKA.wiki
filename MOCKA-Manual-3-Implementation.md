@@ -34,7 +34,7 @@ The type `BYTE`, exported from module `SYSTEM`, represents an individually addre
 
 ### 3.1.4 Operators and Type Conversion
 * **Type Conversion Operator:** The binary operator `::` converts an expression to a specified target type (e.g., `expr :: TargetType`).
-* **Type Cast Syntax:** The legacy type cast syntax `TargetType(value)` has been deprecated, its use causes a compile time warning.
+* **Type Cast Syntax:** The `TargetType(value)` syntax has been deprecated, its use causes a compile time warning.
 * **Operator Synonyms:** The legacy operator synonyms `~`, `&`, and `<>` have been **removed** from the language.
 
 ### 3.1.5 Private Modules and Re-Export on Import
