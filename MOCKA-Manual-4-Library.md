@@ -243,7 +243,7 @@ PROCEDURE Init ( VAR status : Status );
  * Input Control
  * ------------------------------------------------------------------------ *)
 
-PROCEDURE SetMode ( mode : Mode );
+PROCEDURE SetMode ( mode : Mode; VAR status : Status );
 PROCEDURE mode () : Mode;
 
 PROCEDURE SetEcho     ( enable : BOOLEAN; VAR status : Status );
