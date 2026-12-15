@@ -33,7 +33,7 @@ Under the **LP64** data model, the traditional Modula-2 whole-number types are d
 The type `BYTE`, exported from module `SYSTEM`, represents an individually addressable 8-bit storage unit (synonymous with `WORD`). No operations other than assignment are defined on `BYTE`. If a formal parameter is of type `BYTE`, the corresponding actual parameter may be of any 1-byte type. If a formal parameter is an open array `ARRAY OF BYTE`, the actual parameter may be of any type.
 
 ### 3.1.4 Operators and Type Conversion
-* **Type Conversion Operator:** The binary operator `::` converts an expression to a specified target type (e.g., `expr :: TargetType`).
+* **Type Conversion Operator:** The `::` operator converts an expression to a specified target type, e.g. `expr :: TargetType`.
 * **Type Cast Syntax:** The `TargetType(value)` syntax has been deprecated, its use causes a compile time warning.
 * **Operator Synonyms:** The legacy operator synonyms `~`, `&`, and `<>` have been **removed** from the language.
 
