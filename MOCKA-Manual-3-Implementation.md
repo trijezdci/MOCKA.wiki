@@ -7,9 +7,9 @@ MOCKA `amd64(PIM)` implements the Modula-2 programming language as defined in th
 ## 3.1 Extensions and Dialect Changes
 
 ### 3.1.1 Identifiers and Literals
-* **Lowline (`_`) in Identifiers:** The underscore character (`_`) is treated as a letter and may be used in identifiers.
-* **Hexadecimal Literals (`0x`):** Radix-16 integer literals prefixed with `0x` (e.g., `0xFF`, `0x1000`) are supported in addition to standard Modula-2 `H`-suffixed literals.
-* **Removal of Octal Literals:** Legacy `B`- and `C`-suffixed octal literals have been removed from the language. *(Note: Character constants specified via `CHR()` or standard string literals remain unchanged.)*
+* **Lowline in Identifiers:** The underscore character (`_`) is treated as a letter and may be used in identifiers.
+* **Hexadecimal Literals:** Radix-16 integer literals prefixed with `0x` (e.g., `0xFF`, `0x1000`) are supported in addition to `H`-suffixed literals.
+* **Removal of Octal Literals:** Legacy `B`- and `C`-suffixed octal literals have been removed from the language.
 
 ### 3.1.2 Fixed-Width Whole Number Types
 MOCKA provides explicit fixed-width unsigned (`CARDINAL`) and signed (`INTEGER`) types:
@@ -33,10 +33,12 @@ Under the **LP64** data model, the traditional Modula-2 whole-number types are d
 The type `BYTE`, exported from module `SYSTEM`, represents an individually addressable 8-bit storage unit (synonymous with `WORD`). No operations other than assignment are defined on `BYTE`. If a formal parameter is of type `BYTE`, the corresponding actual parameter may be of any 1-byte type. If a formal parameter is an open array `ARRAY OF BYTE`, the actual parameter may be of any type.
 
 ### 3.1.4 Operators and Type Conversion
-* **Type Conversion Operator (`::`):** The binary operator `::` converts an expression to a specified target type (e.g., `expr :: TargetType`).
-* **Removed Operator Synonyms:** The legacy operator synonyms `~` (for `NOT`), `&` (for `AND`), and `<>` (for `#`) have been removed.
+* **Type Conversion Operator:** The binary operator `::` converts an expression to a specified target type (e.g., `expr :: TargetType`).
+* **Type Cast Syntax:** The legacy type cast syntax `TargetType(value)` has been deprecated, its use causes a compile time warning.
+* **Operator Synonyms:** The legacy operator synonyms `~` (for `NOT`), `&` (for `AND`), and `<>` (for `#`) have been **removed**.
 
 ### 3.1.5 Private Modules and Re-Export on Import
+* **Local Modules:** Local modules have been deprecated, their use causes a compiler warning.
 * **Private Modules (`PRIVATE TO`):** A definition module may restrict visibility to an explicit list of client modules:
 
 ```modula-2
@@ -51,11 +53,11 @@ IMPORT Foo+, Bar+, Baz;
 ```
 
 ### 3.1.6 Pervasive Procedures
-In addition to standard PIM3 pervasive procedures, MOCKA provides:
+* **TRUNC and FLOAT** are deprecated, their use causes a compiler warning.
 * **Extended `VAL(T, x)`:** Safe type transfer function supporting conversions across all built-in scalar types.
 * **Truncated Whole-Number Math:** `LOG2(x)`, `POW2(x)`, `LOG10(x)`, and `POW10(x)` for integer/cardinal arguments.
 
-### 3.1.7 Extensions to Module `SYSTEM`
+### 3.1.7 Procedures in Module `SYSTEM`
 Module `SYSTEM` exports additional low-level intrinsic procedures:
 * **Unsafe Type Transfer:** `SYSTEM.CAST(T, x)` reinterprets the bit pattern of `x` as type `T` (requires equal storage sizes).
 * **Bitwise Operations:** `SYSTEM.BWAND(x, y)`, `SYSTEM.BWOR(x, y)`, `SYSTEM.BWNOT(x)`.
