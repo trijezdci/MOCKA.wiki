@@ -82,15 +82,15 @@
 * 9.3 EBNF Syntax Diagram Generator (`SyntaxViz`)
 * 9.4 Legacy Syntax Migration Utility
 
-### [Appendix A : Example 1 — First Steps with the MOCKA System](User-Manual-(A)-:-Example-1)
+### [Appendix A : First Steps with the MOCKA System](/trijezdci/MOCKA/wiki/MOCKA-Manual-Appendix-A)
 
-### [Appendix B : Example 2 — Using the Make Facility](User-Manual-(B)-:-Example-2)
+### [Appendix B : Using the Make Facility](/trijezdci/MOCKA/wiki/MOCKA-Manual-Appendix-B)
 
-### [Appendix C : Example 3 — Foreign Modules](User-Manual-(C)-:-Example-3)
+### [Appendix C : Foreign Definition Modules](/trijezdci/MOCKA/wiki/MOCKA-Manual-Appendix-C)
 
-### [Appendix D : Example 4 — A System Installation](User-Manual-(D)-:-Example-4)
+### [Appendix D : A System Installation](/trijezdci/MOCKA/wiki/MOCKA-Manual-Appendix-D)
 
-### [Appendix E : Example 5 — Use of Compiler Pragmas in a Source Program](User-Manual-(E)-:-Example-5)
+### [Appendix E : Using Compiler Pragmas](/trijezdci/MOCKA/wiki/MOCKA-Manual-Appendix-E)
 
 ### [References](User-Manual-:-References)
 
