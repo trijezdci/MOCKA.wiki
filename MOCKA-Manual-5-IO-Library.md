@@ -3,14 +3,16 @@
 ## Modules
 
 - [IOStatus](#iostatus)
+- [BasicFileIO](#basicfileio)
+
 - [StdIO](#stdio)
 
+- [Tabulator](#tabulator)
 - [Newline](#newline)
-- [BasicIO](#basicio)
-- [InOut](#inout)
-- [TextIO](#textio)
+- [RadixPoint](#radixpoint)
 
 - [PervasiveIO](#pervasiveio)
+
 - [BoolIO](#boolio)
 - [CharIO](#chario)
 - [CardinalIO](#cardinalio)
@@ -368,6 +370,10 @@ PROCEDURE Read ( chan : IOChan; VAR bool : BOOLEAN; VAR stat : IOStatusT );
 PROCEDURE Write ( chan : IOChan; bool : BOOLEAN; VAR stat : IOStatusT );
 PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; bool : BOOLEAN; VAR stat : IOStatusT );
 
+PROCEDURE StdRead ( VAR bool : BOOLEAN; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( bool : BOOLEAN; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; bool : BOOLEAN; VAR stat : IOStatusT );
+
 END BoolIO.
 ```
 
@@ -381,6 +387,10 @@ FROM IOStatus IMPORT IOStatusT;
 PROCEDURE Read ( chan : IOChan; VAR ch : CHAR; VAR stat : IOStatusT );
 PROCEDURE Write ( chan : IOChan; ch : CHAR; VAR stat : IOStatusT );
 PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; ch : CHAR; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR ch : CHAR; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( ch : CHAR; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; ch : CHAR; VAR stat : IOStatusT );
 
 END CharIO.
 ```
@@ -396,6 +406,10 @@ PROCEDURE Read ( chan : IOChan; VAR n : CARDINAL; VAR stat : IOStatusT );
 PROCEDURE Write ( chan : IOChan; n : CARDINAL; VAR stat : IOStatusT );
 PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; n : CARDINAL; VAR stat : IOStatusT );
 
+PROCEDURE StdRead ( VAR n : CARDINAL; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( n : CARDINAL; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; n : CARDINAL; VAR stat : IOStatusT );
+
 END CardinalIO.
 ```
 
@@ -409,6 +423,10 @@ FROM IOStatus IMPORT IOStatusT;
 PROCEDURE Read ( chan : IOChan; VAR n : LONGCARD; VAR stat : IOStatusT );
 PROCEDURE Write ( chan : IOChan; n : LONGCARD; VAR stat : IOStatusT );
 PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; n : LONGCARD; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR n : LONGCARD; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( n : LONGCARD; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; n : LONGCARD; VAR stat : IOStatusT );
 
 END LongCardIO.
 ```
@@ -424,6 +442,10 @@ PROCEDURE Read ( chan : IOChan; VAR i : INTEGER; VAR stat : IOStatusT );
 PROCEDURE Write ( chan : IOChan; i : INTEGER; VAR stat : IOStatusT );
 PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; i : INTEGER; VAR stat : IOStatusT );
 
+PROCEDURE StdRead ( VAR i : INTEGER; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( i : INTEGER; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; i : INTEGER; VAR stat : IOStatusT );
+
 END IntegerIO.
 ```
 
@@ -437,6 +459,10 @@ FROM IOStatus IMPORT IOStatusT;
 PROCEDURE Read ( chan : IOChan; VAR i : LONGINT; VAR stat : IOStatusT );
 PROCEDURE Write ( chan : IOChan; i : LONGINT; VAR stat : IOStatusT );
 PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; i : LONGINT; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR i : LONGINT; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( i : LONGINT; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; i : LONGINT; VAR stat : IOStatusT );
 
 END LongIntIO.
 ```
@@ -452,6 +478,10 @@ PROCEDURE Read ( chan : IOChan; VAR r : REAL; VAR stat : IOStatusT );
 PROCEDURE Write ( chan : IOChan; r : REAL; VAR stat : IOStatusT );
 PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; r : REAL; VAR stat : IOStatusT );
 
+PROCEDURE StdRead ( VAR r : REAL; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( r : REAL; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; r : REAL; VAR stat : IOStatusT );
+
 END RealIO.
 ```
 
@@ -465,6 +495,10 @@ FROM IOStatus IMPORT IOStatusT;
 PROCEDURE Read ( chan : IOChan; VAR r : LONGREAL; VAR stat : IOStatusT );
 PROCEDURE Write ( chan : IOChan; r : LONGREAL; VAR stat : IOStatusT );
 PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; r : LONGREAL; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR r : LONGREAL; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( r : LONGREAL; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; r : LONGREAL; VAR stat : IOStatusT );
 
 END LongRealIO.
 ```
@@ -481,5 +515,14 @@ PROCEDURE Write ( chan : IOChan; str : ARRAY OF CHAR; VAR stat : IOStatusT );
 PROCEDURE WriteF
   ( chan : IOChan; fmt : ARRAY OF CHAR; str : ARRAY OF CHAR; VAR stat : IOStatusT );
 
+PROCEDURE StdRead ( VAR str : ARRAY OF CHAR; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( str : ARRAY OF CHAR; VAR stat : IOStatusT );
+PROCEDURE StdWriteF
+  ( fmt : ARRAY OF CHAR; str : ARRAY OF CHAR; VAR stat : IOStatusT );
+
 END CharArrIO.
 ```
+
+---
+
+[« Chapter 4 : Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-4-Library) | [Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 6 : Math Library »](/trijezdci/MOCKA/wiki/MOCKA-Manual-6-Math-Library)
