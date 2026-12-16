@@ -57,11 +57,19 @@
   * 6.2.3 Real Number Math
   * 6.2.4 Legacy API
 
-### [Chapter 7 : Utilities](/trijezdci/MOCKA/wiki/MOCKA-Manual-7-Utilities)
-* 7.1 Modula-2 Template Engine (`m2te`)
-* 7.2 Source Code Formatter
-* 7.3 EBNF Syntax Diagram Generator (`SyntaxViz`)
-* 7.4 Legacy Syntax Migration Utility
+### [Chapter 7 : RegEx Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-7-RegEx-Library]
+* 7.1 Description
+* 7.2 Definition Modules
+  * 7.2.1 Regex
+  * 7.2.2 RegexConv
+
+### [Chapter 8 : Template Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-8-Template-Library]
+
+### [Chapter 9 : Utilities](/trijezdci/MOCKA/wiki/MOCKA-Manual-9-Utilities)
+* 9.1 Modula-2 Template Engine (`m2te`)
+* 9.2 Source Code Formatter
+* 9.3 EBNF Syntax Diagram Generator (`SyntaxViz`)
+* 9.4 Legacy Syntax Migration Utility
 
 ### [Appendix A : Example 1 — First Steps with the MOCKA System](User-Manual-(A)-:-Example-1)
 
