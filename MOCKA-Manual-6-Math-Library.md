@@ -110,7 +110,7 @@ END LongCardMath.
 ## IntegerMath
 
 ```modula-2
-DEFINITION MODULE IntMath;
+DEFINITION MODULE IntegerMath;
 
 (* Integer Math library *)
 
@@ -175,19 +175,19 @@ END LongIntMath.
 DEFINITION MODULE RealMath;
   
 CONST
-  e   = 2.7182818285;
-  pi  = 3.1415926536;
+  e   = 2.7182818284;
+  pi  = 3.1415926535;
   tau = 6.2831853071;
   phi = 1.6180339887;
 
 PROCEDURE sqrt ( x : REAL ) : REAL;
-(* calculates the square root of 'r' *)
+(* calculates the square root of 'x' *)
    
 PROCEDURE exp ( x : REAL ) : REAL;
-(* calculates 'e' to the power of 'r', 'e' Euler's number *)
+(* calculates 'e' to the power of 'x', 'e' Euler's number *)
 
 PROCEDURE ln ( x : REAL ) : REAL;
-(* calculates natural logarithm of 'r' *)
+(* calculates natural logarithm of 'x' *)
 
 PROCEDURE pow10 ( x : REAL ) : REAL;
 (* calculates 10 to the power of 'x' *)
@@ -228,19 +228,19 @@ END RealMath.
 DEFINITION MODULE LongRealMath;
   
 CONST
-  e   = 2.7182818284590452354;
-  pi  = 3.1415926535897932385;
+  e   = 2.7182818284590452353;
+  pi  = 3.1415926535897932384;
   tau = 6.2831853071795864769;
   phi = 1.6180339887498948482;
 
 PROCEDURE sqrt ( x : LONGREAL ) : LONGREAL;
-(* calculates the square root of 'r' *)
+(* calculates the square root of 'x' *)
    
 PROCEDURE exp ( x : LONGREAL ) : LONGREAL;
-(* calculates 'e' to the power of 'r', 'e' Euler's number *)
+(* calculates 'e' to the power of 'x', 'e' Euler's number *)
 
 PROCEDURE ln ( x : LONGREAL ) : LONGREAL;
-(* calculates natural logarithm of 'r' *)
+(* calculates natural logarithm of 'x' *)
 
 PROCEDURE pow10 ( x : LONGREAL ) : LONGREAL;
 (* calculates 10 to the power of 'x' *)
