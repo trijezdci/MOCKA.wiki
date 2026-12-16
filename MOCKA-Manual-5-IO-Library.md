@@ -35,6 +35,7 @@
 
 - [BasicIO](#basicio)
 - [Byte_IO](#byte_io)
+- [TextIO](#textio)
 - [InOut](#inout)
 
 ---
