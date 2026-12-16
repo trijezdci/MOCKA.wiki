@@ -2,33 +2,44 @@
 
 ## Modules
 
+### Unix Interfaces
+
 - [Arguments](#arguments)
-- [BasicIO](#basicio)
-- [ByteIO](#byteio)
-- [CardinalMath](#cardinalmath)
 - [Clock](#clock)
 - [Curses](#curses)
 - [ErrNumbers](#errnumbers)
-- [InOut](#inout)
-- [IntegerMath](#integermath)
-- [LongCardMath](#longcardmath)
-- [LongIntMath](#longintmath)
-- [MathLib](#mathlib)
-- [MemPools](#mempools)
-- [NumConv](#numconv)
+- [FileSystem](#filesystem)
 - [Process](#process)
-- [RealConv](#realconv)
 - [Signals](#signals)
 - [Sockets](#sockets)
-- [Storage](#storage)
-- [Strings](#strings)
 - [SysLib.bsd](#syslib.bsd)
 - [SysLib.darwin](#syslib.darwin)
 - [SysLib.linux](#syslib.linux)
-- [TclTk](#tcltk)
-- [TextIO](#textio)
 - [Threads](#threads)
 - [libc](#libc)
+
+### Memory Management
+- [MemPools](#mempools)
+- [Storage](#storage)
+
+### Character Manipulation
+
+- [ISO646](#iso646)
+- [UNICHAR](#unichar)
+- [Utf8](#utf8)
+
+### String Manipulation
+
+- [Strings](#strings)
+
+### Conversion
+
+- [NumConv](#numconv)
+- [RealConv](#realconv)
+
+### Miscellaneous
+- [Exceptions](#exceptions)
+- [TclTk](#tcltk)
 
 ---
 
@@ -55,192 +66,6 @@ FOREIGN DEFINITION MODULE Arguments;
       (* (i in [0 .. n] , where env^[n] is the first entry = NIL *)
 
 END Arguments.
-
-```
-
-## BasicIO
-
-```modula-2
-DEFINITION MODULE BasicIO;
-
-   FROM SYSTEM IMPORT ADDRESS;
-
-   TYPE File = INTEGER;
-
-   PROCEDURE OpenInput (VAR file : File; VAR name : ARRAY OF CHAR);
-   (* Open file 'file' for input. Use External name 'name' *)
-
-   PROCEDURE OpenOutput (VAR file : File; VAR name : ARRAY OF CHAR);
-   (* Open file 'file' for input. Use External name 'name' *)
-
-   PROCEDURE Close (file: File);
-   (* Close file 'file' *)
-   
-   PROCEDURE Erase (VAR name : ARRAY OF CHAR;
-                    VAR ok   : BOOLEAN);
-   (* erase file with external name 'name' *)
-
-   PROCEDURE Read (file : File; x : ADDRESS; n : INTEGER; VAR read : INTEGER);
-   (* Read n bytes from file 'file' into area starting at address 'x' *)
-   (* On exit 'read' denotes the number of bytes actually read *)
-
-   PROCEDURE Write (file : File; x : ADDRESS; n : INTEGER);
-   (* Write 'n' bytes of area starting at address 'x' to file 'file' *)
-
-   PROCEDURE Accessible (VAR name       : ARRAY OF CHAR;
-                             ForWriting : BOOLEAN) : BOOLEAN;
-   (* Return true if the file with external name 'name' is accessible for
-      reading (ForWriting = FALSE) resp. for writing (ForWriting = TRUE).
-    *)
-
-   VAR DONE : BOOLEAN;  (* READ ONLY variable *)
-
-END BasicIO.
-
-
-```
-
-## ByteIO
-
-```modula-2
-DEFINITION MODULE ByteIO;
-
-FROM SYSTEM IMPORT 
-     (* TYPE *) BYTE;
-
-IMPORT BasicIO;
-TYPE File = BasicIO.File;
-
-(* for all variants of the mocka system *)
-
-PROCEDURE OpenInput (VAR file : File; VAR name : ARRAY OF CHAR);
-(********************************************************************)
-(* Open file 'file' for input. Use External name 'name'             *)
-(* Any sequential file any record format may be opened.             *)
-(********************************************************************)
-
-PROCEDURE OpenOutput (VAR file : File; VAR name : ARRAY OF CHAR);
-(********************************************************************)
-(* Open file 'file' for input. Use External name 'name'             *)
-(* A sequential file with undefined record format is opend.         *)
-(********************************************************************)
-
-PROCEDURE Close (file: File);
-(* Close file 'file' *)
-
-(*=== Byte IO ===*)
-
-PROCEDURE GetByte (file : File; VAR x : BYTE);
-(* Read the next byte of file 'file' into 'x' *)
-
-PROCEDURE GetBytes (file : File; VAR x : ARRAY OF BYTE; n : CARDINAL);
-(* Read the next 'n' bytes of file 'file' into 'x' *)
-
-PROCEDURE GetItem (file : File; VAR x : ARRAY OF BYTE);
-(* Read the next n bytes of file 'file' into 'x' *)
-(* where n = HIGH(x)+1                            *)
-
-PROCEDURE PutByte (file : File; x : BYTE);
-(* Write the byte 'x' to file 'file' *)
-
-PROCEDURE PutBytes (file : File; VAR x : ARRAY OF BYTE; n : CARDINAL);
-(* Write the first 'n' bytes of 'x' to file 'file' *)
-
-PROCEDURE PutItem (file : File; VAR x : ARRAY OF BYTE);
-(* Write the first n bytes of 'x' to file 'file' *)
-(* where n = HIGH(x)+1 *)
-
-(*=== Misc. ===*)
-
-PROCEDURE UndoGetByte (file: File);
-(******************************************************************************)
-(* The last 'GetByte' is undone, i.e The same byte is returned with the next  *)
-(* 'GetByte'.                                                                 *)
-(* NOTICE: no other 'Get...' procedure is allowed to be called between        *)
-(*         'GetByte' and 'UndoGetByte'!!!                                     *)
-(* 'Done ()' signals success.                                                 *)
-(******************************************************************************)
-
-PROCEDURE Done () : BOOLEAN;
-(******************************************************************************)
-(* last operation successfully                                                *)
-(* (notice: if during reading a file the end-of-file is reached, then 'Done'  *)
-(*          returns FALSE).                                                   *)
-(******************************************************************************)
-
-PROCEDURE PutBf (file : File);
-(* Emit buffer contents immediately *)
-
-PROCEDURE EOF (file : File) : BOOLEAN;
-(* TRUE iff next read will read beyond end of file *)
-
-PROCEDURE Accessible
- (VAR name : ARRAY OF CHAR; ForWriting : BOOLEAN) : BOOLEAN;
-(* returns true if the file with external name 'name' is *)
-(* accessible for writing ('ForWriting' is true)         *)
-(* or for readig ('ForWriting' is false).                *)
-
-PROCEDURE Erase (VAR name : ARRAY OF CHAR; VAR ok : BOOLEAN);
-(* Erase the file wirh external name 'name'. *)
-(* On exit 'ok' indicates success.           *)
-
-END ByteIO.
-```
-
-## CardinalMath
-
-```modula-2
-(*!m2pim+mocka*)
-
-(* ---------------------------------------------------------------------------
- * MOCKA Modula-2 CardinalMath, Version 1.1
- *
- * Copyright (c) 2026 Benjamin Kowarsch
- *
- * Licensed under the GNU Lesser General Public License Version 2 (LGPL2)
- * ------------------------------------------------------------------------ *)
-
-DEFINITION MODULE CardinalMath;
-
-(* Math Library for Type CARDINAL *)
-
-FROM SYSTEM IMPORT TSIZE;
-
-(* --------------------------------------------------------------------------
- * Bit width of type CARDINAL
- * ----------------------------------------------------------------------- *)
-
-CONST Bitwidth = TSIZE(CARDINAL) * 8;
-
-(* --------------------------------------------------------------------------
- * Bit index type
- * ----------------------------------------------------------------------- *)
-
-TYPE BitIndex = CARDINAL [0..Bitwidth-1];
-
-(* --------------------------------------------------------------------------
- * Maximum decimal digit count for CARDINAL values
- * ----------------------------------------------------------------------- *)
-
-CONST MaxDecimalDigits = ((Bitwidth * 77) DIV 256) + 1;
-
-(* --------------------------------------------------------------------------
- * Decimal digit range type
- * ----------------------------------------------------------------------- *)
-
-TYPE DigitRange = CARDINAL [0..MaxDecimalDigits];
-
-(* --------------------------------------------------------------------------
- * Functions
- * ----------------------------------------------------------------------- *)
-
-PROCEDURE pow2 ( n : BitIndex ) : CARDINAL;
-PROCEDURE log2 ( n : CARDINAL ) : CARDINAL;
-
-PROCEDURE pow10 ( n : DigitRange ) : CARDINAL;
-PROCEDURE log10 ( n : CARDINAL ) : CARDINAL;
-
-END CardinalMath.
 ```
 
 ## Clock
@@ -436,318 +261,61 @@ FOREIGN DEFINITION MODULE ErrNumbers;
 END ErrNumbers.
 ```
 
-## InOut
+## FileSystem
 
 ```modula-2
-DEFINITION MODULE InOut;
-  
-   PROCEDURE Read (VAR x : CHAR);
-   (* Read the next character from std input into 'x' *)
-
-
-   PROCEDURE ReadString (VAR x : ARRAY OF CHAR);
-   (* Read the next string from std input into 'x'. *)
-   (* Leading blanks are ignored.                   *)
-   (* Input is terminated by any character <= ' '   *)
-
-   PROCEDURE ReadCard (VAR x : CARDINAL);
-   (* Read the next string from std input and *)
-   (* convert it to cardinal 'x'.             *)
-   (* Syntax : digit {digit}                  *)
-
-   PROCEDURE ReadInt (VAR x : INTEGER);
-   (* Read the next string from std input and *)
-   (* convert it to integer 'x'.              *)
-   (* Syntax : ['+'|'-'] digit {digit}        *)
-
-   PROCEDURE ReadReal (VAR x : REAL);
-   (* Read the next string from std input and convert it   *)
-   (* to real 'x'.                                         *)
-   (* Syntax : ['+'|'-'] digit {digit} ['.' digit {digit}] *)
-   (*          ['E'['+'|'-'] digit {digit}]                *)
+DEFINITION MODULE FileSystem;
 
-   PROCEDURE ReadLongReal (VAR x : LONGREAL);
-   (* Read the next string from std input and convert it   *)
-   (* to long real 'x'.                                    *)
-   (* Syntax : ['+'|'-'] digit {digit} ['.' digit {digit}] *)
-   (*          ['E'['+'|'-'] digit {digit}]                *)
+(* File System Access library *)
 
-   PROCEDURE Write (x : CHAR);
-   (* Write character 'x' onto std output *)
+TYPE Access = ( Read, Write, Execute );
 
-   PROCEDURE WriteString (VAR x : ARRAY OF CHAR);
-   (* Write the string 'x' onto std output *)
+TYPE AccessFlags = SET OF Access;
 
-   PROCEDURE WriteCard (x : CARDINAL; n : CARDINAL);
-   (* Convert the cardinal 'x' into decimal representation and *)
-   (* write it onto std output. Field width is at least 'n'.   *)
+TYPE Permissions = RECORD
+  owner, group, world : AccessFlags;
+END;
 
-   PROCEDURE WriteOct (x : CARDINAL; n : CARDINAL);
-   (* Convert the cardinal 'x' into octal representation and *)
-   (* write it onto std output. Field width is at least 'n'. *)
+TYPE Timestamp = RECORD
+  year : CARDINAL [1970..9999];
+  month : CARDINAL [1..12];
+  day : CARDINAL [1..31];
+  hour : CARDINAL [0..23];
+  minute,
+  second : CARDINAL [0..59];
+  millisec : CARDINAL [0..999]
+END;
 
-   PROCEDURE WriteHex (x : CARDINAL; n : CARDINAL);
-   (* Convert the cardinal 'x' into hexadecimal representation   *)
-   (* and write it onto std output. Field width is at least 'n'. *)
 
-   PROCEDURE WriteInt (x : INTEGER; n : CARDINAL);
-   (* Convert the integer 'x' into decimal representation and *)
-   (* write it onto std output. Field width is at least 'n'.  *)
+(* Operations *)
 
-   PROCEDURE WriteReal (x : REAL; n : CARDINAL; k : INTEGER);
-   (* Convert the real 'x' into external representation and  *)
-   (* write it onto std output. Field width is at least 'n'. *)
-   (* If k > 0 use k decimal places.                         *)
-   (* If k = 0 write x as integer.                           *)
-   (* If k < 0 use scientific notation.                      *)
+PROCEDURE fileExists ( path : ARRAY OF CHAR ) : BOOLEAN;
 
-   PROCEDURE WriteLongReal (x : LONGREAL; n : CARDINAL; k : INTEGER);
-   (* Convert long real 'x' into external representation and  *)
-   (* write it onto std output. Field width is at least 'n'.  *)
-   (* If k > 0 use k decimal places.                          *)
-   (* If k = 0 write x as integer.                            *)
-   (* If k < 0 use scientific notation.                       *)
- 
-   PROCEDURE WriteLn;
-   (* Write the end of line character onto std output *)
-   (* Emit buffer contents immediately                *)
- 
-   PROCEDURE WriteBf;
-   (* Emit buffer contents immediately *)
+PROCEDURE isRegularFile ( path : ARRAY OF CHAR ) : BOOLEAN;
 
-   PROCEDURE Done () : BOOLEAN;
-   (* last operation ok *)
+PROCEDURE isDirectory ( path : ARRAY OF CHAR ) : BOOLEAN;
 
-   PROCEDURE EOF () : BOOLEAN;
-   (* EOF at standard input *)
+PROCEDURE GetFileSize
+  ( path : ARRAY OF CHAR; VAR size : LONGINT; VAR s : Status );
 
-END InOut.
-```
+PROCEDURE GetPermissions
+  ( path : ARRAY OF CHAR; VAR p : Permissions; VAR s : Status );
 
-## IntegerMath
+PROCEDURE GetCreationTimeStamp
+  ( path : ARRAY OF CHAR; VAR ts : Timestamp; VAR s : Status );
 
-```modula-2
-DEFINITION MODULE IntMath;
+PROCEDURE GetModificationTimeStamp
+  ( path : ARRAY OF CHAR; VAR ts : Timestamp; VAR s : Status );
 
-(* Integer Math library *)
+PROCEDURE CreateFile ( path : ARRAY OF CHAR; VAR s : Status );
 
-(* --------------------------------------------------------------------------
- * Euclidean Division
- * ----------------------------------------------------------------------- *)
+PROCEDURE RemoveFile ( path : ARRAY OF CHAR; VAR s : Status );
 
-PROCEDURE ediv ( i, j : INTEGER ) : INTEGER;
-PROCEDURE emod ( i, j : INTEGER ) : INTEGER;
+PROCEDURE CreateDir ( path : ARRAY OF CHAR; VAR s : Status );
 
-(* --------------------------------------------------------------------------
- * Floored Division
- * ----------------------------------------------------------------------- *)
+PROCEDURE RemoveDir ( path : ARRAY OF CHAR; VAR s : Status );
 
-PROCEDURE fdiv ( i, j : INTEGER ) : INTEGER;
-PROCEDURE fmod ( i, j : INTEGER ) : INTEGER;
-
-(* --------------------------------------------------------------------------
- * Truncated Division
- * ----------------------------------------------------------------------- *)
-
-PROCEDURE tdiv ( i, j : INTEGER ) : INTEGER;
-PROCEDURE tmod ( i, j : INTEGER ) : INTEGER;
-
-END IntegerMath.
-```
-
-## LongCardMath
-
-```modula-2
-DEFINITION MODULE LongCardMath;
-
-(* Math Library for Type LONGCARD *)
-
-FROM SYSTEM IMPORT TSIZE;
-
-(* --------------------------------------------------------------------------
- * Bit width of type LONGCARD
- * ----------------------------------------------------------------------- *)
-
-CONST Bitwidth = TSIZE(LONGCARD) * 8;
-
-(* --------------------------------------------------------------------------
- * Bit index type
- * ----------------------------------------------------------------------- *)
-
-TYPE BitIndex = LONGCARD [0..Bitwidth-1];
-
-(* --------------------------------------------------------------------------
- * Maximum decimal digit count for LONGCARD values
- * ----------------------------------------------------------------------- *)
-
-CONST MaxDecimalDigits = ((Bitwidth * 77) DIV 256) + 1;
-
-(* --------------------------------------------------------------------------
- * Decimal digit range type
- * ----------------------------------------------------------------------- *)
-
-TYPE DigitRange = LONGCARD [0..MaxDecimalDigits];
-
-(* --------------------------------------------------------------------------
- * Functions
- * ----------------------------------------------------------------------- *)
-
-PROCEDURE pow2 ( n : BitIndex ) : LONGCARD;
-PROCEDURE log2 ( n : LONGCARD ) : LONGCARD;
-
-PROCEDURE pow10 ( n : DigitRange ) : LONGCARD;
-PROCEDURE log10 ( n : LONGCARD ) : LONGCARD;
-
-END LongCardMath.
-```
-
-## LongIntMath
-
-```modula-2
-DEFINITION MODULE LongIntMath;
-
-(* Math library for type LONGINT *)
-
-(* --------------------------------------------------------------------------
- * Euclidean Division
- * ----------------------------------------------------------------------- *)
-
-PROCEDURE ediv ( i, j : LONGINT ) : LONGINT;
-PROCEDURE emod ( i, j : LONGINT ) : LONGINT;
-
-(* --------------------------------------------------------------------------
- * Floored Division
- * ----------------------------------------------------------------------- *)
-
-PROCEDURE fdiv ( i, j : LONGINT ) : LONGINT;
-PROCEDURE fmod ( i, j : LONGINT ) : LONGINT;
-
-(* --------------------------------------------------------------------------
- * Truncated Division
- * ----------------------------------------------------------------------- *)
-
-PROCEDURE tdiv ( i, j : LONGINT ) : LONGINT;
-PROCEDURE tmod ( i, j : LONGINT ) : LONGINT;
-
-END LongIntMath.
-```
-
-## MathLib
-
-```modula-2
-DEFINITION MODULE MathLib;
-  
-   PROCEDURE sqrt (x : REAL) : REAL;
-      (* calculates the square root of 'x' *)
-   
-   PROCEDURE sqrtL (x : LONGREAL) : LONGREAL;
-      (* calculates the square root of 'x' *)
-   
-   PROCEDURE exp (x : REAL) : REAL;
-      (* calculates 'e' to the power of 'x', 'e' Euler's number *)
-  
-   PROCEDURE expL (x : LONGREAL) : LONGREAL;
-      (* calculates 'e' to the power of 'x', 'e' Euler's number *)
-
-   PROCEDURE ln (x : REAL) : REAL;
-      (* calculates natural logarithm of 'x' *)
-
-   PROCEDURE lnL (x : LONGREAL) : LONGREAL;
-      (* calculates natural logarithm of 'x' *)
-
-   PROCEDURE sin (x : REAL) : REAL;
-      (* calculates sine of 'x' *)
-
-   PROCEDURE sinL (x : LONGREAL) : LONGREAL;
-      (* calculates sine of 'x' *)
-
-   PROCEDURE cos (x : REAL) : REAL;
-      (* calculates cosine of 'x' *)
-
-   PROCEDURE cosL (x : LONGREAL) : LONGREAL;
-      (* calculates cosine of 'x' *)
-  
-   PROCEDURE arctan (x : REAL) : REAL;
-      (* calculates arc tangent of 'x' *)
-  
-   PROCEDURE arctanL (x : LONGREAL) : LONGREAL;
-      (* calculates arc tangent of 'x' *)
-
-   PROCEDURE real (x : INTEGER) : REAL;
-      (* converts 'x' to type 'REAL' *)
-
-   PROCEDURE realL (x : INTEGER) : LONGREAL;
-      (* converts 'x' to type 'LONGREAL' *)
-
-   PROCEDURE entier (x : REAL) : INTEGER;
-      (* calculates the largest integer <= 'x' *)
-
-   PROCEDURE entierL (x : LONGREAL) : INTEGER;
-      (* calculates the largest long integer <= 'x' *)
-  
-END MathLib.
-```
-
-## MemPools
-
-```modula-2
-DEFINITION MODULE MemPools;
-(* $Log: MemPools.md,v $
- * Revision 1.2  1993/10/28  10:26:35  hopp
- * added Copyright
- *
- * Revision 1.1  1993/10/09  16:42:01  roques
- * Initial revision
- *
- *)
-
-  FROM SYSTEM IMPORT ADDRESS;
-
-  TYPE
-    MemPool;
-
-  PROCEDURE NewPool(VAR pool: MemPool);
-  (* Create a new, empty MemPool.	*)
-
-  PROCEDURE PoolAllocate(VAR pool: MemPool; VAR ptr: ADDRESS; want: CARDINAL);
-  (* Allocate want bytes of memory from MemPool.	*)
-  (* ptr's alignment will be suitable for all types.	*)
-
-  PROCEDURE KillPool(VAR pool: MemPool);
-  (* Destroy the pool. *)
-
-END MemPools.
-```
-
-## NumConv
-
-```modula-2
-DEFINITION MODULE NumConv;
-
-  CONST
-    MaxBase = 16;
-
-  TYPE
-    tBase = [2..MaxBase];
-
-
-  PROCEDURE Str2Num(VAR num: LONGCARD; base: tBase;
-		    str: ARRAY OF CHAR;
-		    VAR done: BOOLEAN);
-    (* Convert 'str' to 'num' using 'base' *)
-
-  PROCEDURE Num2Str(num: LONGCARD; base: tBase;
-	            VAR str: ARRAY OF CHAR;
-		    VAR done: BOOLEAN);
-    (* Convert 'num' to 'str' using 'base' *)
-
-  PROCEDURE AdjustWidth(VAR str: ARRAY OF CHAR; width: INTEGER; filler: CHAR);
-    (* make str at least abs(width) chars long
-       width >= 0: insert filler chars to the left if necessary
-       width < 0 : append filler chars if necessary 
-     *)
-
-END NumConv.
+END FileSystem.
 ```
 
 ## Process
@@ -839,43 +407,6 @@ PROCEDURE UnsetEnv  ( name       : ARRAY OF CHAR;
 PROCEDURE Exit      ( exitCode   : INTEGER32 );
 
 END Process.
-```
-
-## RealConv
-
-```modula-2
-DEFINITION MODULE RealConv;
- 
-  PROCEDURE IsLongRealInfinityOrNaN (x: LONGREAL) : BOOLEAN;
-  PROCEDURE IsRealInfinityOrNaN     (x: REAL)	  : BOOLEAN;
-  PROCEDURE IsLongRealInfinity	    (x: LONGREAL) : BOOLEAN;
-  PROCEDURE IsRealInfinity	    (x: REAL)	  : BOOLEAN;
-
-
-  PROCEDURE Str2Real(s: ARRAY OF CHAR; VAR done: BOOLEAN): REAL;
-  (* Converts the string 's' to real 'x'.			*)
-  (* s has to be of the form:					*)
-  (* real   = num ['.' {digit}] ['E' num].			*)
-  (* num    = ['+'|'-'] digit {digit}.				*)
-
-  PROCEDURE Str2LongReal(s: ARRAY OF CHAR; VAR done: BOOLEAN): LONGREAL;
-  (* Converts the string 's' to real 'x'.			*)
-  (* s has to be of the form:					*)
-  (* real   = num ['.' {digit}] ['E' num].			*)
-  (* num    = ['+'|'-'] digit {digit}.				*)
-
-  PROCEDURE Real2Str(x : REAL; n : CARDINAL; k : INTEGER; VAR s: ARRAY OF CHAR; VAR done: BOOLEAN);
-  (* Convert real 'x' into external representation.	*)
-  (* IF k > 0 use k decimal places.			*)
-  (* IF k = 0 write 'x' as integer.			*)
-  (* IF k < 0 use scientific notation.			*)
-
-  PROCEDURE LongReal2Str(x : LONGREAL; n : CARDINAL; k : INTEGER; VAR s: ARRAY OF CHAR; VAR done: BOOLEAN);
-  (* Convert long real 'x' into external representation.*)
-  (* IF k > 0 use k decimal places.			*)
-  (* IF k = 0 write 'x' as integer.			*)
-  (* IF k < 0 use scientific notation.			*)
-END RealConv.
 ```
 
 ## Signals
@@ -1053,75 +584,6 @@ PROCEDURE RecvFrom ( sock       : Socket;
                      VAR status : Status );
 
 END Sockets.
-```
-## Storage
-
-```modula-2
-DEFINITION MODULE Storage;
-
-   FROM SYSTEM IMPORT ADDRESS;
-
-   PROCEDURE ALLOCATE (VAR a : ADDRESS; size : CARDINAL);
-      (* Allocates an area of the given size 'size' and returns it's *) 
-      (* address in 'a'. If no space is available, 'a' becomes 'NIL'. *)
-
-   PROCEDURE DEALLOCATE (VAR a : ADDRESS; size : CARDINAL);
-      (* Frees the area of size 'size' starting at address 'a'. *)
-      (* Upon return 'a' is set 'NIL' *)
-
-END Storage.
-```
-
-## Strings
-
-```modula-2
-DEFINITION MODULE Strings;
-
-   TYPE String = ARRAY [0..255] OF CHAR;
-
-   PROCEDURE EmptyString (VAR str: ARRAY OF CHAR);
-      (* str := "" *)
-
-   PROCEDURE Assign (VAR dst, src: ARRAY OF CHAR);
-      (* assign string 'src' to string 'dst'. 'src' must be terminated by 0C *)
-
-   PROCEDURE Append (VAR dest, suffix: ARRAY OF CHAR);
-      (* append 'suffix' to 'dest', only significant characters. *)
-
-   PROCEDURE StrEq (VAR x, y: ARRAY OF CHAR): BOOLEAN;
-      (* x = y , only significant characters. *)
-
-   PROCEDURE Length (VAR str : ARRAY OF CHAR) : CARDINAL;
-      (* returns the number of significant characters. *)
-
-   PROCEDURE Insert
-      (substr: ARRAY OF CHAR; VAR str: ARRAY OF CHAR; inx: CARDINAL);
-      (* Inserts 'substr' into 'str', starting at str[inx] *)
-
-   PROCEDURE Delete (VAR str: ARRAY OF CHAR; inx, len: CARDINAL);
-      (* Deletes 'len' characters from 'str', starting at str[inx] *)
-
-   PROCEDURE pos (substr: ARRAY OF CHAR; str: ARRAY OF CHAR): CARDINAL;
-      (* Returns the index of the first occurrence of 'substr' in 'str' or *)
-      (* HIGH (str) + 1 if 'substr' not found. *)
-
-   PROCEDURE Copy
-      (str: ARRAY OF CHAR; inx, len: CARDINAL; VAR result: ARRAY OF CHAR);
-      (* Copies 'len' characters from 'str' into 'result', *)
-      (* starting at str[inx] *)
-
-   PROCEDURE Concat
-      (s1, s2: ARRAY OF CHAR; VAR result: ARRAY OF CHAR);
-      (* Returns in 'result' the concatenation of 's1' and 's2' *)
-
-   PROCEDURE compare (s1, s2: ARRAY OF CHAR): INTEGER;
-      (* Compares 's1' with 's2' and returns -1 if s1 < s2, 0 if s1 = s2, *)
-      (* or 1 if s1 > s2 *)
-
-   PROCEDURE CAPS (VAR str: ARRAY OF CHAR);
-      (* CAP for the entire 'str' *)
-
-END Strings.
 ```
 
 ## SysLib (BSD)
@@ -1486,183 +948,6 @@ FOREIGN DEFINITION MODULE SysLib;
 END SysLib.
 ```
 
-## TclTk
-
-```modula-2
-FOREIGN DEFINITION MODULE TclTk;
-
-(* Interface to the Tcl/Tk C Library (libtcl, libtk) *)
-
-FROM SYSTEM IMPORT ADDRESS ;
-FROM Arguments IMPORT ArgTable ;
-
-CONST
-  TCL_OK       = 0;
-  TCL_ERROR    = 1;
-  TCL_RETURN   = 2;
-  TCL_BREAK    = 3;
-  TCL_CONTINUE = 4;
-
-TYPE
-  TclInterp     = ADDRESS;
-  ClientData    = ADDRESS;
-  TclArgv       = ArgTable;
-  TclCmdProc    = PROCEDURE ( ClientData, TclInterp, INTEGER, TclArgv ) : INTEGER;
-  TclDeleteProc = PROCEDURE ( ClientData );
-  TclFreeProc   = PROCEDURE ( ADDRESS );
-
-PROCEDURE Tcl_CreateInterp () : TclInterp;
-PROCEDURE Tcl_DeleteInterp ( interp : TclInterp );
-PROCEDURE Tcl_Init  (interp : TclInterp ) : INTEGER;
-PROCEDURE Tk_Init ( interp : TclInterp ) : INTEGER;
-
-PROCEDURE Tcl_Eval ( interp : TclInterp; script : ADDRESS ) : INTEGER;
-PROCEDURE Tcl_EvalFile ( interp : TclInterp; fileName : ADDRESS ) : INTEGER;
-PROCEDURE Tcl_GetStringResult ( interp : TclInterp ) : ADDRESS;
-PROCEDURE Tcl_SetResult ( interp : TclInterp; result : ADDRESS; freeProc : TclFreeProc );
-
-PROCEDURE Tcl_CreateCommand
-  ( interp     : TclInterp ;
-    cmdName    : ADDRESS ;
-    proc       : TclCmdProc ;
-    clientData : ClientData ;
-    deleteProc : TclDeleteProc ) : ADDRESS;
-
-PROCEDURE Tcl_DeleteCommand ( interp : TclInterp; cmdName : ADDRESS ) : INTEGER;
-
-PROCEDURE Tk_MainLoop ();
-
-END TclTk.
-```
-
-## TextIO
-
-```modula-2
-DEFINITION MODULE TextIO;
-
-IMPORT BasicIO; 
-
-   TYPE File = BasicIO.File;
-
-   (*=== Open/Close ===*)
-
-PROCEDURE OpenInput (VAR file : File; VAR name : ARRAY OF CHAR);
-(* Open file 'file' for input. Use External name 'name' *)
-
-PROCEDURE OpenOutput (VAR file : File; VAR name : ARRAY OF CHAR);
-(* Open file 'file' for input. Use External name 'name' *)
-
-PROCEDURE Close (file: File);
-(* Close file 'file' *)
-
-(*=== Formatted IO ===*)
-
-PROCEDURE GetChar (file : File; VAR x : CHAR);
-(* Read the next char of file 'file' into 'x' *)
-
-PROCEDURE GetString (file : File; VAR x : ARRAY OF CHAR);
-(* Read the next string of file 'file' into 'x'      *)
-(* A string is a non empty sequence of characters    *)
-(* not containing blanks nor control characters.     *)
-(* Leading blanks and control characters are ignored *)
-(* Input is terminated by any character <= ' '       *)
-
-PROCEDURE GetCard (file : File; VAR x : CARDINAL);
-(* Read the next string from file 'file' *)
-(* and convert it to cardinal 'x'        *)
-
-PROCEDURE GetInt (file : File; VAR x : INTEGER);
-(* Read the next string from file 'file' *)
-(* and convert it to integer 'x'         *)
-
-PROCEDURE GetReal (file : File; VAR x : REAL);
-(* Read the next string from file 'file' *)
-(* and convert it to real 'x'            *)
-
-PROCEDURE GetLongReal (file : File; VAR x : LONGREAL);
-(* Read the next string from file 'file' *)
-(* and convert it to long real 'x'       *)
-
-PROCEDURE PutChar (file : File; x : CHAR);
-(* Write the char 'x' to file 'file' *)
-
-PROCEDURE PutString (file : File; VAR x : ARRAY OF CHAR);
-(* Write the string 'x' to file 'file' *)
-
-PROCEDURE PutCard (file : File; x : CARDINAL; n : CARDINAL);
-(* Convert the cardinal 'x' into decimal representation     *)
-(* and write it to file 'file'. Field width is at least 'n' *)
-
-PROCEDURE PutOct (file : File; x : CARDINAL; n : CARDINAL);
-(* Convert the cardinal 'x' into octal representation       *)
-(* and write it to file 'file'. Field width is at least 'n' *)
-
-PROCEDURE PutHex (file : File; x : CARDINAL; n : CARDINAL);
-(* Convert the cardinal 'x' into hexadecimal representation *)
-(* and write it to file 'file'. Field width is at least 'n' *)
-
-PROCEDURE PutInt (file : File; x : INTEGER; n : CARDINAL);
-(* Convert the integer 'x' into decimal representation      *)
-(* and write it to file 'file'. Field width is at least 'n' *)
-
-PROCEDURE PutReal (file : File; x : REAL; n : CARDINAL; k : INTEGER);
-(* Convert the real 'x' into external representation         *)
-(* and write it to file 'file'. Field width is at least 'n'. *)
-(* If k > 0 use k decimal places.                            *)
-(* If k = 0 write x as integer.                              *)
-(* If k < 0 use scientific notation.                         *)
-
-PROCEDURE PutLongReal (file : File; x : LONGREAL; n : CARDINAL; k : INTEGER);
-(* Convert the long real 'x' into external representation   *)
-(* and write it to file 'file'. Field width is at least 'n' *)
-(* If k > 0 use k decimal places.                           *)
-(* If k = 0 write x as integer.                             *)
-(* If k < 0 use scientific notation.                        *)
-
-PROCEDURE PutLn (file : File);
-(* Write the end of line character to file 'file' *)
-
-PROCEDURE PutBf (file : File);
-(* Emit buffer contents immediately *)
-
-(*=== Misc. ===*)
-
-PROCEDURE UndoGetChar (file: File);
-(******************************************************************************)
-(* The last 'GetChar' is undone, i.e The same char is returned with the next  *)
-(* 'GetChar'.                                                                 *)
-(* NOTICE: no other 'Get...' procedure is allowed to be called between        *)
-(*         'GetChar' and 'UndoGetChar'!!!                                     *)
-(* 'Done ()' signals success.                                                 *)
-(******************************************************************************)
-
-
-PROCEDURE Done () : BOOLEAN;
-(******************************************************************************)
-(* TRUE if the last action on the file succeeds, FALSE else                   *)
-(* (notice: if during reading a file the end-of-file is reached, then 'Done'  *)
-(*          returns FALSE).                                                   *)
-(******************************************************************************)
-
-PROCEDURE EOF (file : File) : BOOLEAN;
-(******************************************************************************)
-(* TRUE  if it is tried to read beyond the last record in the file.           *)
-(* FALSE else.                                                                *)
-(******************************************************************************)
-
-PROCEDURE Accessible
-      (VAR name : ARRAY OF CHAR; ForWriting : BOOLEAN) : BOOLEAN;
-(* returns true if the file with external name 'name' is *)
-(* accessible for writing ('ForWriting' is true)         *)
-(*  or for readig ('ForWriting' is false).               *)
-
-PROCEDURE Erase (VAR name : ARRAY OF CHAR; VAR ok : BOOLEAN);
-(* Erase the file wirh external name 'name'. *)
-(* On exit 'ok' indicates success.           *)
-
-END TextIO.
-```
-
 ## Threads
 
 ```modula-2
@@ -1752,6 +1037,467 @@ PROCEDURE rename(oldpath, newpath: ADDRESS): INTEGER;
 END libc.
 ```
 
+## MemPools
+
+```modula-2
+DEFINITION MODULE MemPools;
+(* $Log: MemPools.md,v $
+ * Revision 1.2  1993/10/28  10:26:35  hopp
+ * added Copyright
+ *
+ * Revision 1.1  1993/10/09  16:42:01  roques
+ * Initial revision
+ *
+ *)
+
+  FROM SYSTEM IMPORT ADDRESS;
+
+  TYPE
+    MemPool;
+
+  PROCEDURE NewPool(VAR pool: MemPool);
+  (* Create a new, empty MemPool.	*)
+
+  PROCEDURE PoolAllocate(VAR pool: MemPool; VAR ptr: ADDRESS; want: CARDINAL);
+  (* Allocate want bytes of memory from MemPool.	*)
+  (* ptr's alignment will be suitable for all types.	*)
+
+  PROCEDURE KillPool(VAR pool: MemPool);
+  (* Destroy the pool. *)
+
+END MemPools.
+```
+
+## Storage
+
+```modula-2
+DEFINITION MODULE Storage;
+
+   FROM SYSTEM IMPORT ADDRESS;
+
+   PROCEDURE ALLOCATE (VAR a : ADDRESS; size : CARDINAL);
+      (* Allocates an area of the given size 'size' and returns it's *) 
+      (* address in 'a'. If no space is available, 'a' becomes 'NIL'. *)
+
+   PROCEDURE DEALLOCATE (VAR a : ADDRESS; size : CARDINAL);
+      (* Frees the area of size 'size' starting at address 'a'. *)
+      (* Upon return 'a' is set 'NIL' *)
+
+END Storage.
+```
+
+## NumConv
+
+```modula-2
+DEFINITION MODULE NumConv;
+
+  CONST
+    MaxBase = 16;
+
+  TYPE
+    tBase = [2..MaxBase];
+
+
+  PROCEDURE Str2Num(VAR num: LONGCARD; base: tBase;
+		    str: ARRAY OF CHAR;
+		    VAR done: BOOLEAN);
+    (* Convert 'str' to 'num' using 'base' *)
+
+  PROCEDURE Num2Str(num: LONGCARD; base: tBase;
+	            VAR str: ARRAY OF CHAR;
+		    VAR done: BOOLEAN);
+    (* Convert 'num' to 'str' using 'base' *)
+
+  PROCEDURE AdjustWidth(VAR str: ARRAY OF CHAR; width: INTEGER; filler: CHAR);
+    (* make str at least abs(width) chars long
+       width >= 0: insert filler chars to the left if necessary
+       width < 0 : append filler chars if necessary 
+     *)
+
+END NumConv.
+```
+
+## RealConv
+
+```modula-2
+DEFINITION MODULE RealConv;
+ 
+  PROCEDURE IsLongRealInfinityOrNaN (x: LONGREAL) : BOOLEAN;
+  PROCEDURE IsRealInfinityOrNaN     (x: REAL)	  : BOOLEAN;
+  PROCEDURE IsLongRealInfinity	    (x: LONGREAL) : BOOLEAN;
+  PROCEDURE IsRealInfinity	    (x: REAL)	  : BOOLEAN;
+
+
+  PROCEDURE Str2Real(s: ARRAY OF CHAR; VAR done: BOOLEAN): REAL;
+  (* Converts the string 's' to real 'x'.			*)
+  (* s has to be of the form:					*)
+  (* real   = num ['.' {digit}] ['E' num].			*)
+  (* num    = ['+'|'-'] digit {digit}.				*)
+
+  PROCEDURE Str2LongReal(s: ARRAY OF CHAR; VAR done: BOOLEAN): LONGREAL;
+  (* Converts the string 's' to real 'x'.			*)
+  (* s has to be of the form:					*)
+  (* real   = num ['.' {digit}] ['E' num].			*)
+  (* num    = ['+'|'-'] digit {digit}.				*)
+
+  PROCEDURE Real2Str(x : REAL; n : CARDINAL; k : INTEGER; VAR s: ARRAY OF CHAR; VAR done: BOOLEAN);
+  (* Convert real 'x' into external representation.	*)
+  (* IF k > 0 use k decimal places.			*)
+  (* IF k = 0 write 'x' as integer.			*)
+  (* IF k < 0 use scientific notation.			*)
+
+  PROCEDURE LongReal2Str(x : LONGREAL; n : CARDINAL; k : INTEGER; VAR s: ARRAY OF CHAR; VAR done: BOOLEAN);
+  (* Convert long real 'x' into external representation.*)
+  (* IF k > 0 use k decimal places.			*)
+  (* IF k = 0 write 'x' as integer.			*)
+  (* IF k < 0 use scientific notation.			*)
+END RealConv.
+```
+
+## Char
+
+```modula-2
+DEFINITION MODULE Char;
+
+(* Character tests and conversions *)
+
+(* Tests *)
+
+PROCEDURE isControl ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a control code, otherwise FALSE. *)
+
+PROCEDURE isDigit ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a digit, otherwise FALSE. *)
+
+PROCEDURE isAtoF ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a base-16 digit, otherwise FALSE. *)
+
+PROCEDURE isLetter ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a letter, otherwise FALSE. *)
+
+PROCEDURE isUpper ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is an uppercase letter, otherwise FALSE. *)
+
+PROCEDURE isLower ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a lowercase letter, otherwise FALSE. *)
+
+PROCEDURE isAlphaNum ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is alpha-numeric, otherwise FALSE. *)
+
+PROCEDURE isPrintable ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is printable, otherwise FALSE. *)
+
+PROCEDURE isQuotable ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is quotable, otherwise FALSE. *)
+
+PROCEDURE isEscapable ( ch : CHAR ) : BOOLEAN;
+(* Returns TRUE if ch is escapable, otherwise FALSE. *)
+
+(* Conversions *)
+
+PROCEDURE toUpper ( ch : CHAR ) : CHAR;
+(* Returns the uppercase equivalent of ch if ch is a lowercase letter.
+   Otherwise returns ch. *)
+
+PROCEDURE ToUpper ( VAR ch : CHAR );
+(* Replaces ch with its uppercase equivalent if ch is a lowercase letter. *)
+
+PROCEDURE toLower ( ch : CHAR ) : CHAR;
+(* Returns the lowercase equivalent of ch if ch is an uppercase letter.
+   Otherwise returns ch. *)
+
+PROCEDURE ToLower ( VAR ch : CHAR );
+(* Replaces ch with its lowercase equivalent if ch is a uppercase letter. *)
+
+END Char.
+```
+
+## Unichar
+
+```modula-2
+DEFINITION MODULE Unichar;
+
+(* UNICHAR Type *)
+
+(* Highest Code Point *)
+
+CONST MaxCodePoint = 1114111;
+
+(* UNICHAR Type *)
+
+TYPE UNICHAR = CARDINAL32 [0 .. MaxCodePoint];
+
+(* ---------------------------------------------------------------------------
+ * function UCHR( value )
+ * ---------------------------------------------------------------------------
+ * Returns the UNICHAR code point for value.
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE UCHR ( val : CARDINAL ) : UNICHAR;
+
+END Unichar.
+```
+
+## Utf8
+
+```modula-2
+DEFINITION MODULE Utf8;
+
+(* UTF8 Type *)
+
+FROM Unichar IMPORT UNICHAR;
+
+(* Maximum UTF8 Length *)
+
+CONST MaxUTF8Length = 4; (* RFC 3629 *)
+
+
+(* UTF8 Type *)
+
+TYPE UTF8 = RECORD
+  length : CARDINAL;
+  octet : ARRAY [0 .. MaxUTF8Length-1] OF Octet
+END; (* UTF8 *)
+
+TYPE Octet = CARDINAL [0..255];
+
+(* ---------------------------------------------------------------------------
+ * function decode( utf8 )
+ * ---------------------------------------------------------------------------
+ * Decodes a UTF8 octet sequence and returns the corresponding UNICHAR value
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE decode ( VAR (* CONST *) utf8 : UTF8 ) : UNICHAR;
+
+(* ---------------------------------------------------------------------------
+ * procedure Encode( cp, utf8 )
+ * ---------------------------------------------------------------------------
+ * Encodes a UNICHAR value, passes back the corresponding UTF8 octet sequence
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE Encode ( cp : UNICHAR; VAR utf8 : UTF8 );
+
+END Utf8.
+```
+
+## ISO646
+
+```modula-2
+DEFINITION MODULE ISO646;
+
+(* Mnemonics for 7-bit ISO-646 code points *)
+
+(* Control Codes *)
+
+CONST
+  NUL = CHR(0);   (* 0u0 *)
+  SOH = CHR(1);   (* 0u01 *)
+  STX = CHR(2);   (* 0u02 *)
+  ETX = CHR(3);   (* 0u03 *)
+  EOT = CHR(4);   (* 0u04 *)
+  ENQ = CHR(5);   (* 0u05 *)
+  ACK = CHR(6);   (* 0u06 *)
+  BEL = CHR(7);   (* 0u07 *)
+  BS  = CHR(8);   (* 0u08 *)
+  HT  = CHR(9);   (* 0u09 *)
+  LF  = CHR(10);  (* 0u0A *)
+  VT  = CHR(11);  (* 0u0B *)
+  FF  = CHR(12);  (* 0u0C *)
+  CR  = CHR(13);  (* 0u0D *)
+  SO  = CHR(14);  (* 0u0E *)
+  SI  = CHR(15);  (* 0u0F *)
+  DLE = CHR(16);  (* 0u10 *)
+  DC1 = CHR(17);  (* 0u11 *)
+  DC2 = CHR(18);  (* 0u12 *)
+  DC3 = CHR(19);  (* 0u13 *)
+  DC4 = CHR(20);  (* 0u14 *)
+  NAK = CHR(21);  (* 0u15 *)
+  SYN = CHR(22);  (* 0u16 *)
+  ETB = CHR(23);  (* 0u17 *)
+  CAN = CHR(24);  (* 0u18 *)
+  EM  = CHR(25);  (* 0u19 *)
+  SUB = CHR(26);  (* 0u1A *)
+  ESC = CHR(27);  (* 0u1B *)
+  FS  = CHR(28);  (* 0u1C *)
+  GS  = CHR(29);  (* 0u1D *)
+  RS  = CHR(30);  (* 0u1E *)
+  US  = CHR(31);  (* 0u1F *)
+  DEL = CHR(127); (* 0u7F *)
+
+(* Whitespace *)
+
+  SP = CHR(32);  (* 0u20 *)
+
+(* Non-Alphanumeric *)
+  
+  EXCLAMATION  = CHR(33);  (* ! *)
+  DOUBLEQUOTE  = CHR(34);  (* " *)
+  OCTOTHORPE   = CHR(35);  (* # *)
+  DOLLAR       = CHR(36);  (*_$_*)
+  PERCENT      = CHR(37);  (* % *)
+  AMPERSAND    = CHR(38);  (* & *)
+  SINGLEQUOTE  = CHR(39);  (* ' *)
+  LEFTPAREN    = CHR(40);  (* ( *)
+  RIGHTPAREN   = CHR(41);  (* ) *)
+  ASTERISK     = CHR(42);  (* * *)
+  PLUS         = CHR(43);  (* + *)
+  COMMA        = CHR(44);  (* , *)
+  MINUS        = CHR(45);  (* - *)
+  FULLSTOP     = CHR(46);  (* . *)
+  SOLIDUS      = CHR(47);  (* / *)
+  COLON        = CHR(58);  (* : *)
+  SEMICOLON    = CHR(59);  (* ; *)
+  LESS         = CHR(60);  (* < *)
+  EQUAL        = CHR(61);  (* = *)
+  GREATER      = CHR(62);  (* > *)
+  QUESTIONMARK = CHR(63);  (* ? *)
+  ATSIGN       = CHR(64);  (* @ *)
+  LEFTBRACKET  = CHR(91);  (* [ *)
+  BACKSLASH    = CHR(92);  (* \ *)
+  RIGHTBRACKET = CHR(93);  (* ] *)
+  CARET        = CHR(94);  (* ^ *)
+  LOWLINE      = CHR(95);  (* _ *)
+  BACKQUOTE    = CHR(96);  (* ` *)
+  LEFTBRACE    = CHR(123); (* { *)
+  VERTICALBAR  = CHR(124); (* | *)
+  RIGHTBRACE   = CHR(125); (* } *)
+  TILDE        = CHR(126); (* ~ *)
+
+(* Aliases *)
+
+  NEWLINE    = LF;
+  TAB        = HT;
+  TABULATOR  = HT;
+  SPACE      = SP;
+  APOSTROPHE = SINGLEQUOTE;
+  PERIOD     = FULLSTOP;
+  SLASH      = SOLIDUS;
+  EQUALS     = EQUAL;
+  LPAREN     = LEFTPAREN;
+  RPAREN     = RIGHTPAREN;
+  LBRACKET   = LEFTBRACKET;
+  RBRACKET   = RIGHTBRACKET;
+  LBRACE     = LEFTBRACE;
+  RBRACE     = RIGHTBRACE;
+
+END ISO646.
+```
+
+## Strings
+
+```modula-2
+DEFINITION MODULE Strings;
+
+   TYPE String = ARRAY [0..255] OF CHAR;
+
+   PROCEDURE EmptyString (VAR str: ARRAY OF CHAR);
+      (* str := "" *)
+
+   PROCEDURE Assign (VAR dst, src: ARRAY OF CHAR);
+      (* assign string 'src' to string 'dst'. 'src' must be terminated by 0C *)
+
+   PROCEDURE Append (VAR dest, suffix: ARRAY OF CHAR);
+      (* append 'suffix' to 'dest', only significant characters. *)
+
+   PROCEDURE StrEq (VAR x, y: ARRAY OF CHAR): BOOLEAN;
+      (* x = y , only significant characters. *)
+
+   PROCEDURE Length (VAR str : ARRAY OF CHAR) : CARDINAL;
+      (* returns the number of significant characters. *)
+
+   PROCEDURE Insert
+      (substr: ARRAY OF CHAR; VAR str: ARRAY OF CHAR; inx: CARDINAL);
+      (* Inserts 'substr' into 'str', starting at str[inx] *)
+
+   PROCEDURE Delete (VAR str: ARRAY OF CHAR; inx, len: CARDINAL);
+      (* Deletes 'len' characters from 'str', starting at str[inx] *)
+
+   PROCEDURE pos (substr: ARRAY OF CHAR; str: ARRAY OF CHAR): CARDINAL;
+      (* Returns the index of the first occurrence of 'substr' in 'str' or *)
+      (* HIGH (str) + 1 if 'substr' not found. *)
+
+   PROCEDURE Copy
+      (str: ARRAY OF CHAR; inx, len: CARDINAL; VAR result: ARRAY OF CHAR);
+      (* Copies 'len' characters from 'str' into 'result', *)
+      (* starting at str[inx] *)
+
+   PROCEDURE Concat
+      (s1, s2: ARRAY OF CHAR; VAR result: ARRAY OF CHAR);
+      (* Returns in 'result' the concatenation of 's1' and 's2' *)
+
+   PROCEDURE compare (s1, s2: ARRAY OF CHAR): INTEGER;
+      (* Compares 's1' with 's2' and returns -1 if s1 < s2, 0 if s1 = s2, *)
+      (* or 1 if s1 > s2 *)
+
+   PROCEDURE CAPS (VAR str: ARRAY OF CHAR);
+      (* CAP for the entire 'str' *)
+
+END Strings.
+```
+## Exceptions
+
+```modula-2
+FOREIGN DEFINITION MODULE Exceptions;
+
+FROM SYSTEM IMPORT ADDRESS;
+
+TYPE Exception = ARRAY [1 .. 32] OF ADDRESS; (* PRIVATE *)
+
+PROCEDURE SetJmp (VAR exc : Exception) : LONGINT;
+
+PROCEDURE LongJmp (VAR exc : Exception; val : LONGINT);
+
+END Exceptions.
+```
+
+## TclTk
+
+```modula-2
+FOREIGN DEFINITION MODULE TclTk;
+
+(* Interface to the Tcl/Tk C Library (libtcl, libtk) *)
+
+FROM SYSTEM IMPORT ADDRESS ;
+FROM Arguments IMPORT ArgTable ;
+
+CONST
+  TCL_OK       = 0;
+  TCL_ERROR    = 1;
+  TCL_RETURN   = 2;
+  TCL_BREAK    = 3;
+  TCL_CONTINUE = 4;
+
+TYPE
+  TclInterp     = ADDRESS;
+  ClientData    = ADDRESS;
+  TclArgv       = ArgTable;
+  TclCmdProc    = PROCEDURE ( ClientData, TclInterp, INTEGER, TclArgv ) : INTEGER;
+  TclDeleteProc = PROCEDURE ( ClientData );
+  TclFreeProc   = PROCEDURE ( ADDRESS );
+
+PROCEDURE Tcl_CreateInterp () : TclInterp;
+PROCEDURE Tcl_DeleteInterp ( interp : TclInterp );
+PROCEDURE Tcl_Init  (interp : TclInterp ) : INTEGER;
+PROCEDURE Tk_Init ( interp : TclInterp ) : INTEGER;
+
+PROCEDURE Tcl_Eval ( interp : TclInterp; script : ADDRESS ) : INTEGER;
+PROCEDURE Tcl_EvalFile ( interp : TclInterp; fileName : ADDRESS ) : INTEGER;
+PROCEDURE Tcl_GetStringResult ( interp : TclInterp ) : ADDRESS;
+PROCEDURE Tcl_SetResult ( interp : TclInterp; result : ADDRESS; freeProc : TclFreeProc );
+
+PROCEDURE Tcl_CreateCommand
+  ( interp     : TclInterp ;
+    cmdName    : ADDRESS ;
+    proc       : TclCmdProc ;
+    clientData : ClientData ;
+    deleteProc : TclDeleteProc ) : ADDRESS;
+
+PROCEDURE Tcl_DeleteCommand ( interp : TclInterp; cmdName : ADDRESS ) : INTEGER;
+
+PROCEDURE Tk_MainLoop ();
+
+END TclTk.
+```
 ---
 
 [« Chapter 3 : Implementation](/trijezdci/MOCKA/wiki/MOCKA-Manual-3-Implementation) | [Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 5 : Utilities »](/trijezdci/MOCKA/wiki/MOCKA-Manual-5-Utilities)
