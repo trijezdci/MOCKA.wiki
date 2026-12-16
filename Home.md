@@ -57,13 +57,13 @@
   * 6.2.3 Real Number Math
   * 6.2.4 Legacy API
 
-### [Chapter 7 : RegEx Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-7-RegEx-Library]
+### [Chapter 7 : RegEx Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-7-RegEx-Library)
 * 7.1 Description
 * 7.2 Definition Modules
   * 7.2.1 Regex
   * 7.2.2 RegexConv
 
-### [Chapter 8 : Template Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-8-Template-Library]
+### [Chapter 8 : Template Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-8-Template-Library)
 
 ### [Chapter 9 : Utilities](/trijezdci/MOCKA/wiki/MOCKA-Manual-9-Utilities)
 * 9.1 Modula-2 Template Engine (`m2te`)
