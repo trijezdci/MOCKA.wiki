@@ -25,6 +25,8 @@
 - [RealIO](#realio)
 - [LongRealIO](#longrealio)
 
+- [MD5IO](#md5io)
+
 - [SysTypeIO](#systypeio)
 
 - [ByteIO](#byteio)
@@ -582,6 +584,24 @@ PROCEDURE StdWriteF
   ( fmt : ARRAY OF CHAR; str : ARRAY OF CHAR; VAR stat : IOStatusT );
 
 END CharArrIO.
+```
+
+## MD5IO
+
+```modula-2
+DEFINITION MODULE MD5IO;
+
+FROM StdIO IMPORT IOChan;
+FROM IOStatus IMPORT IOStatusT;
+FROM MD5 IMPORT Digest;
+
+PROCEDURE Read ( chan : IOChan; VAR md5 : Digest; VAR stat : IOStatusT );
+PROCEDURE Write ( chan : IOChan; md5 : Digest; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR md5 : Digest; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( md5 : Digest; VAR stat : IOStatusT );
+
+END MD5IO.
 ```
 
 ## SysTypeIO
