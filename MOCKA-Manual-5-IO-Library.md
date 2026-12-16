@@ -644,6 +644,224 @@ PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; adr : ADDRESS; VAR stat : IOStatusT )
 
 END AddressIO.
 ```
+
+# Legacy API
+
+## BasicIO
+
+```modula-2
+DEFINITION MODULE BasicIO;
+
+   FROM SYSTEM IMPORT ADDRESS;
+
+   TYPE File = INTEGER;
+
+   PROCEDURE OpenInput (VAR file : File; VAR name : ARRAY OF CHAR);
+   (* Open file 'file' for input. Use External name 'name' *)
+
+   PROCEDURE OpenOutput (VAR file : File; VAR name : ARRAY OF CHAR);
+   (* Open file 'file' for input. Use External name 'name' *)
+
+   PROCEDURE Close (file: File);
+   (* Close file 'file' *)
+   
+   PROCEDURE Erase (VAR name : ARRAY OF CHAR;
+                    VAR ok   : BOOLEAN);
+   (* erase file with external name 'name' *)
+
+   PROCEDURE Read (file : File; x : ADDRESS; n : INTEGER; VAR read : INTEGER);
+   (* Read n bytes from file 'file' into area starting at address 'x' *)
+   (* On exit 'read' denotes the number of bytes actually read *)
+
+   PROCEDURE Write (file : File; x : ADDRESS; n : INTEGER);
+   (* Write 'n' bytes of area starting at address 'x' to file 'file' *)
+
+   PROCEDURE Accessible (VAR name       : ARRAY OF CHAR;
+                             ForWriting : BOOLEAN) : BOOLEAN;
+   (* Return true if the file with external name 'name' is accessible for
+      reading (ForWriting = FALSE) resp. for writing (ForWriting = TRUE).
+    *)
+
+   VAR DONE : BOOLEAN;  (* READ ONLY variable *)
+
+END BasicIO.
+```
+
+## Byte_IO
+
+```modula-2
+DEFINITION MODULE Byte_IO;
+
+FROM SYSTEM IMPORT 
+     (* TYPE *) BYTE;
+
+IMPORT BasicIO;
+TYPE File = BasicIO.File;
+
+(* for all variants of the mocka system *)
+
+PROCEDURE OpenInput (VAR file : File; VAR name : ARRAY OF CHAR);
+(********************************************************************)
+(* Open file 'file' for input. Use External name 'name'             *)
+(* Any sequential file any record format may be opened.             *)
+(********************************************************************)
+
+PROCEDURE OpenOutput (VAR file : File; VAR name : ARRAY OF CHAR);
+(********************************************************************)
+(* Open file 'file' for input. Use External name 'name'             *)
+(* A sequential file with undefined record format is opend.         *)
+(********************************************************************)
+
+PROCEDURE Close (file: File);
+(* Close file 'file' *)
+
+(*=== Byte IO ===*)
+
+PROCEDURE GetByte (file : File; VAR x : BYTE);
+(* Read the next byte of file 'file' into 'x' *)
+
+PROCEDURE GetBytes (file : File; VAR x : ARRAY OF BYTE; n : CARDINAL);
+(* Read the next 'n' bytes of file 'file' into 'x' *)
+
+PROCEDURE GetItem (file : File; VAR x : ARRAY OF BYTE);
+(* Read the next n bytes of file 'file' into 'x' *)
+(* where n = HIGH(x)+1                            *)
+
+PROCEDURE PutByte (file : File; x : BYTE);
+(* Write the byte 'x' to file 'file' *)
+
+PROCEDURE PutBytes (file : File; VAR x : ARRAY OF BYTE; n : CARDINAL);
+(* Write the first 'n' bytes of 'x' to file 'file' *)
+
+PROCEDURE PutItem (file : File; VAR x : ARRAY OF BYTE);
+(* Write the first n bytes of 'x' to file 'file' *)
+(* where n = HIGH(x)+1 *)
+
+(*=== Misc. ===*)
+
+PROCEDURE UndoGetByte (file: File);
+(******************************************************************************)
+(* The last 'GetByte' is undone, i.e The same byte is returned with the next  *)
+(* 'GetByte'.                                                                 *)
+(* NOTICE: no other 'Get...' procedure is allowed to be called between        *)
+(*         'GetByte' and 'UndoGetByte'!!!                                     *)
+(* 'Done ()' signals success.                                                 *)
+(******************************************************************************)
+
+PROCEDURE Done () : BOOLEAN;
+(******************************************************************************)
+(* last operation successfully                                                *)
+(* (notice: if during reading a file the end-of-file is reached, then 'Done'  *)
+(*          returns FALSE).                                                   *)
+(******************************************************************************)
+
+PROCEDURE PutBf (file : File);
+(* Emit buffer contents immediately *)
+
+PROCEDURE EOF (file : File) : BOOLEAN;
+(* TRUE iff next read will read beyond end of file *)
+
+PROCEDURE Accessible
+ (VAR name : ARRAY OF CHAR; ForWriting : BOOLEAN) : BOOLEAN;
+(* returns true if the file with external name 'name' is *)
+(* accessible for writing ('ForWriting' is true)         *)
+(* or for readig ('ForWriting' is false).                *)
+
+PROCEDURE Erase (VAR name : ARRAY OF CHAR; VAR ok : BOOLEAN);
+(* Erase the file wirh external name 'name'. *)
+(* On exit 'ok' indicates success.           *)
+
+END Byte_IO.
+```
+
+## InOut
+
+```modula-2
+DEFINITION MODULE InOut;
+  
+   PROCEDURE Read (VAR x : CHAR);
+   (* Read the next character from std input into 'x' *)
+
+
+   PROCEDURE ReadString (VAR x : ARRAY OF CHAR);
+   (* Read the next string from std input into 'x'. *)
+   (* Leading blanks are ignored.                   *)
+   (* Input is terminated by any character <= ' '   *)
+
+   PROCEDURE ReadCard (VAR x : CARDINAL);
+   (* Read the next string from std input and *)
+   (* convert it to cardinal 'x'.             *)
+   (* Syntax : digit {digit}                  *)
+
+   PROCEDURE ReadInt (VAR x : INTEGER);
+   (* Read the next string from std input and *)
+   (* convert it to integer 'x'.              *)
+   (* Syntax : ['+'|'-'] digit {digit}        *)
+
+   PROCEDURE ReadReal (VAR x : REAL);
+   (* Read the next string from std input and convert it   *)
+   (* to real 'x'.                                         *)
+   (* Syntax : ['+'|'-'] digit {digit} ['.' digit {digit}] *)
+   (*          ['E'['+'|'-'] digit {digit}]                *)
+
+   PROCEDURE ReadLongReal (VAR x : LONGREAL);
+   (* Read the next string from std input and convert it   *)
+   (* to long real 'x'.                                    *)
+   (* Syntax : ['+'|'-'] digit {digit} ['.' digit {digit}] *)
+   (*          ['E'['+'|'-'] digit {digit}]                *)
+
+   PROCEDURE Write (x : CHAR);
+   (* Write character 'x' onto std output *)
+
+   PROCEDURE WriteString (VAR x : ARRAY OF CHAR);
+   (* Write the string 'x' onto std output *)
+
+   PROCEDURE WriteCard (x : CARDINAL; n : CARDINAL);
+   (* Convert the cardinal 'x' into decimal representation and *)
+   (* write it onto std output. Field width is at least 'n'.   *)
+
+   PROCEDURE WriteOct (x : CARDINAL; n : CARDINAL);
+   (* Convert the cardinal 'x' into octal representation and *)
+   (* write it onto std output. Field width is at least 'n'. *)
+
+   PROCEDURE WriteHex (x : CARDINAL; n : CARDINAL);
+   (* Convert the cardinal 'x' into hexadecimal representation   *)
+   (* and write it onto std output. Field width is at least 'n'. *)
+
+   PROCEDURE WriteInt (x : INTEGER; n : CARDINAL);
+   (* Convert the integer 'x' into decimal representation and *)
+   (* write it onto std output. Field width is at least 'n'.  *)
+
+   PROCEDURE WriteReal (x : REAL; n : CARDINAL; k : INTEGER);
+   (* Convert the real 'x' into external representation and  *)
+   (* write it onto std output. Field width is at least 'n'. *)
+   (* If k > 0 use k decimal places.                         *)
+   (* If k = 0 write x as integer.                           *)
+   (* If k < 0 use scientific notation.                      *)
+
+   PROCEDURE WriteLongReal (x : LONGREAL; n : CARDINAL; k : INTEGER);
+   (* Convert long real 'x' into external representation and  *)
+   (* write it onto std output. Field width is at least 'n'.  *)
+   (* If k > 0 use k decimal places.                          *)
+   (* If k = 0 write x as integer.                            *)
+   (* If k < 0 use scientific notation.                       *)
+ 
+   PROCEDURE WriteLn;
+   (* Write the end of line character onto std output *)
+   (* Emit buffer contents immediately                *)
+ 
+   PROCEDURE WriteBf;
+   (* Emit buffer contents immediately *)
+
+   PROCEDURE Done () : BOOLEAN;
+   (* last operation ok *)
+
+   PROCEDURE EOF () : BOOLEAN;
+   (* EOF at standard input *)
+
+END InOut.
+```
+
 ---
 
 [« Chapter 4 : Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-4-Library) | [Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 6 : Math Library »](/trijezdci/MOCKA/wiki/MOCKA-Manual-6-Math-Library)
