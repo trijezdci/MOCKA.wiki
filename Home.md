@@ -38,8 +38,8 @@
   * 4.2.1 Unix Interfaces
   * 4.2.2 Memory Management
   * 4.2.3 String Manipulation
-  * 4.2.4 Exceptions
-  * 4.2.5 Legacy Libraries
+  * 4.2.4 Miscellaneous
+  * 4.2.5 Legacy API
 
 ### [Chapter 5 : IO Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-5-IO-Library)
 * 5.1 Description
@@ -47,6 +47,7 @@
   * 5.2.1 Low-level IO
   * 5.2.2 Basic IO
   * 5.2.3 Pervasive Type IO
+  * 5.2.4 Legacy API
 
 ### [Chapter 6 : Math Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-6-Math-Library)
 * 6.1 Description
@@ -54,6 +55,7 @@
   * 6.2.1 Cardinal Math
   * 6.2.2 Integer Math
   * 6.2.3 Real Number Math
+  * 6.2.4 Legacy API
 
 ### [Chapter 7 : Utilities](/trijezdci/MOCKA/wiki/MOCKA-Manual-7-Utilities)
 * 7.1 Modula-2 Template Engine (`m2te`)
