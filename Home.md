@@ -64,6 +64,17 @@
   * 7.2.2 RegexConv
 
 ### [Chapter 8 : Template Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-8-Template-Library)
+* 8.1 Description
+* 8.2 Collections Support Library
+* 8.3 Templates
+  * 8.3.1 AAT
+  * 8.3.2 DEQ
+  * 8.3.3 FIFO
+  * 8.3.4 KVS
+  * 8.3.5 LIFO
+  * 8.3.6 PQ
+  * 8.3.7 Patricia
+  * 8.3.8 Splay
 
 ### [Chapter 9 : Utilities](/trijezdci/MOCKA/wiki/MOCKA-Manual-9-Utilities)
 * 9.1 Modula-2 Template Engine (`m2te`)
