@@ -10,7 +10,9 @@
 - [Curses](#curses)
 - [ErrNumbers](#errnumbers)
 - [InOut](#inout)
+- [IntegerMath](#integermath)
 - [LongCardMath](#longcardmath)
+- [LongIntMath](#longintmath)
 - [MathLib](#mathlib)
 - [MemPools](#mempools)
 - [NumConv](#numconv)
@@ -522,6 +524,37 @@ DEFINITION MODULE InOut;
 END InOut.
 ```
 
+## IntegerMath
+
+```modula-2
+DEFINITION MODULE IntMath;
+
+(* Integer Math library *)
+
+(* --------------------------------------------------------------------------
+ * Euclidean Division
+ * ----------------------------------------------------------------------- *)
+
+PROCEDURE ediv ( i, j : INTEGER ) : INTEGER;
+PROCEDURE emod ( i, j : INTEGER ) : INTEGER;
+
+(* --------------------------------------------------------------------------
+ * Floored Division
+ * ----------------------------------------------------------------------- *)
+
+PROCEDURE fdiv ( i, j : INTEGER ) : INTEGER;
+PROCEDURE fmod ( i, j : INTEGER ) : INTEGER;
+
+(* --------------------------------------------------------------------------
+ * Truncated Division
+ * ----------------------------------------------------------------------- *)
+
+PROCEDURE tdiv ( i, j : INTEGER ) : INTEGER;
+PROCEDURE tmod ( i, j : INTEGER ) : INTEGER;
+
+END IntegerMath.
+```
+
 ## LongCardMath
 
 ```modula-2
@@ -566,6 +599,37 @@ PROCEDURE pow10 ( n : DigitRange ) : LONGCARD;
 PROCEDURE log10 ( n : LONGCARD ) : LONGCARD;
 
 END LongCardMath.
+```
+
+## LongIntMath
+
+```modula-2
+DEFINITION MODULE LongIntMath;
+
+(* Math library for type LONGINT *)
+
+(* --------------------------------------------------------------------------
+ * Euclidean Division
+ * ----------------------------------------------------------------------- *)
+
+PROCEDURE ediv ( i, j : LONGINT ) : LONGINT;
+PROCEDURE emod ( i, j : LONGINT ) : LONGINT;
+
+(* --------------------------------------------------------------------------
+ * Floored Division
+ * ----------------------------------------------------------------------- *)
+
+PROCEDURE fdiv ( i, j : LONGINT ) : LONGINT;
+PROCEDURE fmod ( i, j : LONGINT ) : LONGINT;
+
+(* --------------------------------------------------------------------------
+ * Truncated Division
+ * ----------------------------------------------------------------------- *)
+
+PROCEDURE tdiv ( i, j : LONGINT ) : LONGINT;
+PROCEDURE tmod ( i, j : LONGINT ) : LONGINT;
+
+END LongIntMath.
 ```
 
 ## MathLib
@@ -779,7 +843,7 @@ END Process.
 
 ## RealConv
 
-```modula2
+```modula-2
 DEFINITION MODULE RealConv;
  
   PROCEDURE IsLongRealInfinityOrNaN (x: LONGREAL) : BOOLEAN;
