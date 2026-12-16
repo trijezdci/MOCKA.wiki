@@ -390,6 +390,7 @@ END PervasiveIO.
 ```
 DEFINITION MODULE CtrlIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE WriteLn ( chan : IOChan );
@@ -408,6 +409,7 @@ END CtrlIO.
 ```
 DEFINITION MODULE BoolIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR bool : BOOLEAN; VAR stat : IOStatusT );
@@ -426,6 +428,7 @@ END BoolIO.
 ```
 DEFINITION MODULE CharIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR ch : CHAR; VAR stat : IOStatusT );
@@ -444,6 +447,7 @@ END CharIO.
 ```
 DEFINITION MODULE CardinalIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR n : CARDINAL; VAR stat : IOStatusT );
@@ -462,6 +466,7 @@ END CardinalIO.
 ```
 DEFINITION MODULE LongCardIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR n : LONGCARD; VAR stat : IOStatusT );
@@ -480,6 +485,7 @@ END LongCardIO.
 ```
 DEFINITION MODULE IntegerIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR i : INTEGER; VAR stat : IOStatusT );
@@ -498,6 +504,7 @@ END IntegerIO.
 ```
 DEFINITION MODULE LongIntIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR i : LONGINT; VAR stat : IOStatusT );
@@ -516,6 +523,7 @@ END LongIntIO.
 ```
 DEFINITION MODULE RealIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR r : REAL; VAR stat : IOStatusT );
@@ -534,6 +542,7 @@ END RealIO.
 ```
 DEFINITION MODULE LongRealIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR r : LONGREAL; VAR stat : IOStatusT );
@@ -552,6 +561,7 @@ END LongRealIO.
 ```
 DEFINITION MODULE CharArrIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR str : ARRAY OF CHAR; VAR stat : IOStatusT );
@@ -583,6 +593,7 @@ END SysTypeIO.
 ```
 DEFINITION MODULE ByteIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR byte : BYTE; VAR stat : IOStatusT );
@@ -601,6 +612,7 @@ END ByteIO.
 ```
 DEFINITION MODULE WordIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR word : WORD; VAR stat : IOStatusT );
@@ -619,6 +631,7 @@ END WordIO.
 ```
 DEFINITION MODULE AddressIO;
 
+FROM StdIO IMPORT IOChan;
 FROM IOStatus IMPORT IOStatusT;
 
 PROCEDURE Read ( chan : IOChan; VAR adr : ADDRESS; VAR stat : IOStatusT );
