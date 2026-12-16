@@ -35,20 +35,31 @@
 ### [Chapter 4 : Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-4-Library)
 * 4.1 Description
 * 4.2 Definition Modules
-  * 4.2.1 Unix Interfaces (`Arguments`, `Clock`, `ErrNumbers`, `Signals`, `SysLib`)
-  * 4.2.2 Dynamic Memory (`Storage`, `MemPools`)
-  * 4.2.3 Strings (`Strings`, `Strings1`)
-  * 4.2.4 Input/Output (`BasicIO`, `ByteIO`, `TextIO`)
-  * 4.2.5 Exceptions (`Exceptions`)
-  * 4.2.6 Standard I/O (`InOut`)
-  * 4.2.7 Number Conversions (`NumConv`, `RealConv`, `LREAL`)
-  * 4.2.8 Mathematics (`MathLib`)
+  * 4.2.1 Unix Interfaces
+  * 4.2.2 Memory Management
+  * 4.2.3 String Manipulation
+  * 4.2.4 Exceptions
+  * 4.2.5 Legacy Libraries
 
-### [Chapter 5 : Utilities](/trijezdci/MOCKA/wiki/MOCKA-Manual-5-Utilities)
-* 5.1 Modula-2 Template Engine (`m2te`)
-* 5.2 Source Code Formatter
-* 5.3 EBNF Syntax Diagram Generator (`SyntaxViz`)
-* 5.4 Legacy Syntax Migration Utility
+### [Chapter 5 : IO Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-5-IO-Library)
+* 5.1 Description
+* 5.2 Definition Modules
+  * 5.2.1 Low-level IO
+  * 5.2.2 Basic IO
+  * 5.2.3 Pervasive Type IO
+
+### [Chapter 6 : Math Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-6-Math-Library)
+* 6.1 Description
+* 6.2 Definition Modules
+  * 6.2.1 Cardinal Math
+  * 6.2.2 Integer Math
+  * 6.2.3 Real Number Math
+
+### [Chapter 7 : Utilities](/trijezdci/MOCKA/wiki/MOCKA-Manual-7-Utilities)
+* 7.1 Modula-2 Template Engine (`m2te`)
+* 7.2 Source Code Formatter
+* 7.3 EBNF Syntax Diagram Generator (`SyntaxViz`)
+* 7.4 Legacy Syntax Migration Utility
 
 ### [Appendix A : Example 1 — First Steps with the MOCKA System](User-Manual-(A)-:-Example-1)
 
