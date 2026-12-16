@@ -5,6 +5,7 @@
 - [Arguments](#arguments)
 - [BasicIO](#basicio)
 - [ByteIO](#byteio)
+- [CardinalMath](#cardinalmath)
 - [Clock](#clock)
 - [Curses](#curses)
 - [ErrNumbers](#errnumbers)
@@ -181,6 +182,62 @@ PROCEDURE Erase (VAR name : ARRAY OF CHAR; VAR ok : BOOLEAN);
 (* On exit 'ok' indicates success.           *)
 
 END ByteIO.
+```
+
+## CardinalMath
+
+```modula-2
+(*!m2pim+mocka*)
+
+(* ---------------------------------------------------------------------------
+ * MOCKA Modula-2 CardinalMath, Version 1.1
+ *
+ * Copyright (c) 2026 Benjamin Kowarsch
+ *
+ * Licensed under the GNU Lesser General Public License Version 2 (LGPL2)
+ * ------------------------------------------------------------------------ *)
+
+DEFINITION MODULE CardinalMath;
+
+(* Math Library for Type CARDINAL *)
+
+FROM SYSTEM IMPORT TSIZE;
+
+(* --------------------------------------------------------------------------
+ * Bit width of type CARDINAL
+ * ----------------------------------------------------------------------- *)
+
+CONST Bitwidth = TSIZE(CARDINAL) * 8;
+
+(* --------------------------------------------------------------------------
+ * Bit index type
+ * ----------------------------------------------------------------------- *)
+
+TYPE BitIndex = CARDINAL [0..Bitwidth-1];
+
+(* --------------------------------------------------------------------------
+ * Maximum decimal digit count for CARDINAL values
+ * ----------------------------------------------------------------------- *)
+
+CONST MaxDecimalDigits = ((Bitwidth * 77) DIV 256) + 1;
+
+(* --------------------------------------------------------------------------
+ * Decimal digit range type
+ * ----------------------------------------------------------------------- *)
+
+TYPE DigitRange = CARDINAL [0..MaxDecimalDigits];
+
+(* --------------------------------------------------------------------------
+ * Functions
+ * ----------------------------------------------------------------------- *)
+
+PROCEDURE pow2 ( n : BitIndex ) : CARDINAL;
+PROCEDURE log2 ( n : CARDINAL ) : CARDINAL;
+
+PROCEDURE pow10 ( n : DigitRange ) : CARDINAL;
+PROCEDURE log10 ( n : CARDINAL ) : CARDINAL;
+
+END CardinalMath.
 ```
 
 ## Clock
