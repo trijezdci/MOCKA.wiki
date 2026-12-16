@@ -11,10 +11,11 @@
 - [Newline](#newline)
 - [RadixPoint](#radixpoint)
 
+- [ConsoleIO](#consoleio)
+
 - [PervasiveIO](#pervasiveio)
 
 - [CtrlIO](#ctrlio)
-
 - [BoolIO](#boolio)
 - [CharIO](#chario)
 - [CardinalIO](#cardinalio)
@@ -23,6 +24,8 @@
 - [LongIntIO](#longintio)
 - [RealIO](#realio)
 - [LongRealIO](#longrealio)
+
+- [SysTypeIO](#systypeio)
 
 - [ByteIO](#byteio)
 - [WordIO](#wordio)
