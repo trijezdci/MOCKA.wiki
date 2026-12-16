@@ -564,6 +564,70 @@ PROCEDURE StdWriteF
 END CharArrIO.
 ```
 
+## SysTypeIO
+
+```modula-2
+DEFINITION MODULE SysTypeIO;
+
+IMPORT IOStatus+, StdIO+;
+IMPORT ByteIO+, WordIO+, AddressIO+;
+
+END SysTypeIO.
+```
+
+## ByteIO
+
+```
+DEFINITION MODULE ByteIO;
+
+FROM IOStatus IMPORT IOStatusT;
+
+PROCEDURE Read ( chan : IOChan; VAR byte : BYTE; VAR stat : IOStatusT );
+PROCEDURE Write ( chan : IOChan; byte : BYTE; VAR stat : IOStatusT );
+PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; byte : BYTE; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR byte : BYTE; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( byte : BYTE; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; byte : BYTE; VAR stat : IOStatusT );
+
+END ByteIO.
+```
+
+## WordIO
+
+```
+DEFINITION MODULE WordIO;
+
+FROM IOStatus IMPORT IOStatusT;
+
+PROCEDURE Read ( chan : IOChan; VAR word : WORD; VAR stat : IOStatusT );
+PROCEDURE Write ( chan : IOChan; word : WORD; VAR stat : IOStatusT );
+PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; word : WORD; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR word : WORD; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( word : WORD; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; word : WORD; VAR stat : IOStatusT );
+
+END WordIO.
+```
+
+## AddressIO
+
+```
+DEFINITION MODULE AddressIO;
+
+FROM IOStatus IMPORT IOStatusT;
+
+PROCEDURE Read ( chan : IOChan; VAR adr : ADDRESS; VAR stat : IOStatusT );
+PROCEDURE Write ( chan : IOChan; adr : ADDRESS; VAR stat : IOStatusT );
+PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; adr : ADDRESS; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR adr : ADDRESS; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( adr : ADDRESS; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; adr : ADDRESS; VAR stat : IOStatusT );
+
+END AddressIO.
+```
 ---
 
 [« Chapter 4 : Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-4-Library) | [Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 6 : Math Library »](/trijezdci/MOCKA/wiki/MOCKA-Manual-6-Math-Library)
