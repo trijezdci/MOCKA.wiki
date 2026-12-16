@@ -343,6 +343,7 @@ END PragmaDemo.
 
 ## References
 
+* **[Kow18]** Benjamin Kowarsch. *On the Maintenance of Classic Modula-2 Compilers*. arXiv:1809.07080 [cs.PL], September 2018. DOI: `10.48550/arXiv.1809.07080`. Available at: <https://arxiv.org/abs/1809.07080>
 * **[Wir85]** Niklaus Wirth. *Programming in Modula-2*. Springer Verlag, Berlin, Heidelberg, New York, Tokyo, third, corrected edition, 1985.
 
 ---
