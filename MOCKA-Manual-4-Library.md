@@ -12,6 +12,7 @@
 - [MathLib](#mathlib)
 - [MemPools](#mempools)
 - [NumConv](#numconv)
+- [Process](#process)
 - [RealConv](#realconv)
 - [Signals](#signals)
 - [Sockets](#sockets)
@@ -579,6 +580,97 @@ DEFINITION MODULE NumConv;
      *)
 
 END NumConv.
+```
+
+## Process
+
+```modula-2
+DEFINITION MODULE Process;
+
+(* Modula-2 Interface to POSIX Processes *)
+
+(* ---------------------------------------------------------------------------
+ * Status & Types
+ * ------------------------------------------------------------------------ *)
+
+TYPE Status =
+  ( Success,          (* Operation completed successfully *)
+    Failure,          (* General or underlying OS error *)
+    NotFound,         (* Executable or environment variable not found *)
+    PermissionDenied, (* Insufficient permissions to execute *)
+    InvalidHandle,    (* Operation on closed or uninitialised pipe *)
+    WouldBlock );     (* Non-blocking wait: child is still running *)
+
+TYPE
+  ProcessID = INTEGER32;
+  Pipe;      (* OPAQUE - stream connected to child stdin or stdout *)
+  PipeMode  = ( ReadPipe, WritePipe );
+
+(* ---------------------------------------------------------------------------
+ * Synchronous & Asynchronous Process Execution
+ * ------------------------------------------------------------------------ *)
+
+(* Runs command via system shell (/bin/sh -c) and returns exit status *)
+PROCEDURE Shell   ( command      : ARRAY OF CHAR;
+                    VAR exitCode : INTEGER32;
+                    VAR status   : Status );
+
+(* Spawns executable directly without shell interpolation *)
+PROCEDURE Spawn   ( path         : ARRAY OF CHAR;
+                    args         : ARRAY OF CHAR; (* space-separated or NUL-delimited *)
+                    VAR pid      : ProcessID;
+                    VAR status   : Status );
+
+(* Waits for child process to exit; if block = FALSE returns WouldBlock if running *)
+PROCEDURE Wait    ( pid          : ProcessID;
+                    block        : BOOLEAN;
+                    VAR exitCode : INTEGER32;
+                    VAR status   : Status );
+
+(* ---------------------------------------------------------------------------
+ * Command Pipes (popen / pclose wrapper)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE OpenPipe  ( command  : ARRAY OF CHAR;
+                      mode     : PipeMode;
+                      VAR pipe : Pipe;
+                      VAR status : Status );
+
+PROCEDURE ReadPipe  ( pipe       : Pipe;
+                      VAR buf    : ARRAY OF CHAR;
+                      VAR got    : CARDINAL;
+                      VAR status : Status );
+
+PROCEDURE WritePipe ( pipe       : Pipe;
+                      str        : ARRAY OF CHAR;
+                      VAR status : Status );
+
+PROCEDURE ClosePipe ( VAR pipe     : Pipe;
+                      VAR exitCode : INTEGER32;
+                      VAR status   : Status );
+
+(* ---------------------------------------------------------------------------
+ * Process Identity & Environment Variables
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE CurrentID () : ProcessID;
+PROCEDURE ParentID  () : ProcessID;
+
+PROCEDURE GetEnv    ( name       : ARRAY OF CHAR;
+                      VAR value  : ARRAY OF CHAR;
+                      VAR status : Status );
+
+PROCEDURE SetEnv    ( name       : ARRAY OF CHAR;
+                      value      : ARRAY OF CHAR;
+                      overwrite  : BOOLEAN;
+                      VAR status : Status );
+
+PROCEDURE UnsetEnv  ( name       : ARRAY OF CHAR;
+                      VAR status : Status );
+
+PROCEDURE Exit      ( exitCode   : INTEGER32 );
+
+END Process.
 ```
 
 ## RealConv
