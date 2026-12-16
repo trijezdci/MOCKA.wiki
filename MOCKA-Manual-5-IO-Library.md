@@ -11,9 +11,9 @@
 - [Newline](#newline)
 - [RadixPoint](#radixpoint)
 
-- [CtrlIO](#ctrlio)
-
 - [PervasiveIO](#pervasiveio)
+
+- [CtrlIO](#ctrlio)
 
 - [BoolIO](#boolio)
 - [CharIO](#chario)
@@ -346,23 +346,7 @@ PROCEDURE SetMode ( mode : Mode );
 END RadixPoint.
 ```
 
-## CtrlIO
-
-```
-DEFINITION MODULE CtrlIO;
-
-FROM IOStatus IMPORT IOStatusT;
-
-PROCEDURE WriteLn ( chan : IOChan );
-PROCEDURE WriteTab ( chan : IOChan );
-
-PROCEDURE StdWriteLn;
-PROCEDURE StdWriteTab;
-
-PROCEDURE lastStatus ( ) : IOStatusT;
-
-END CtrlIO.
-```
+## ConsoleIO
 
 ```
 DEFINITION MODULE ConsoleIO;
@@ -396,6 +380,24 @@ IMPORT RealIO+, LongRealIO+;
 IMPORT CtrlIO+, CharArrIO+;
 
 END PervasiveIO.
+```
+
+## CtrlIO
+
+```
+DEFINITION MODULE CtrlIO;
+
+FROM IOStatus IMPORT IOStatusT;
+
+PROCEDURE WriteLn ( chan : IOChan );
+PROCEDURE WriteTab ( chan : IOChan );
+
+PROCEDURE StdWriteLn;
+PROCEDURE StdWriteTab;
+
+PROCEDURE lastStatus ( ) : IOStatusT;
+
+END CtrlIO.
 ```
 
 ## BoolIO
