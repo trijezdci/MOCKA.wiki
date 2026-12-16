@@ -25,7 +25,6 @@
 - [TextIO](#textio)
 - [Threads](#threads)
 - [libc](#libc)
-- [miscc](#miscc)
 
 ---
 
@@ -1583,19 +1582,6 @@ PROCEDURE getcwd(buf: ADDRESS; size: CARDINAL): ADDRESS;
 PROCEDURE rename(oldpath, newpath: ADDRESS): INTEGER;
 
 END libc.
-```
-
-## miscc
-
-```modula-2
-DEFINITION MODULE miscc;
-
-FROM SYSTEM IMPORT ADDRESS;
-FROM SysLib IMPORT timeT;
-
-PROCEDURE getmtime(path: ADDRESS): timeT;
-
-END miscc.
 ```
 
 ---
