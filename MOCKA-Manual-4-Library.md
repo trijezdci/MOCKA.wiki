@@ -14,6 +14,7 @@
 - [NumConv](#numconv)
 - [RealConv](#realconv)
 - [Signals](#signals)
+- [Sockets](#sockets)
 - [Storage](#storage)
 - [Strings](#strings)
 - [SysLib.bsd](#syslib.bsd)
@@ -677,6 +678,122 @@ FOREIGN DEFINITION MODULE Signals;
 END Signals.
 ```
 
+## Sockets
+
+```modula-2
+DEFINITION MODULE Sockets;
+
+(* Modula-2 Interface to BSD Sockets (TCP, UDP, SCTP) *)
+
+FROM SYSTEM IMPORT BYTE;
+
+(* ---------------------------------------------------------------------------
+ * Status & Types
+ * ------------------------------------------------------------------------ *)
+
+TYPE Status =
+  ( Success,            (* Operation completed successfully *)
+    Failure,            (* General or underlying libc socket error *)
+    InvalidSocket,      (* Operation on closed or uninitialised socket *)
+    NotSupported,       (* Protocol or feature unsupported on this OS *)
+    ResolveFailed,      (* Hostname or address resolution failed *)
+    ConnectionRefused,  (* Remote peer refused connection *)
+    TimedOut,           (* Operation timed out *)
+    WouldBlock,         (* Non-blocking operation would block *)
+    Closed );           (* Peer closed the connection (EOF) *)
+
+TYPE Protocol = ( TCP, UDP, SCTP );
+
+TYPE Family = ( IPv4, IPv6, AnyFamily );
+
+TYPE Socket; (* OPAQUE *)
+
+(* ---------------------------------------------------------------------------
+ * Client & Server Lifecycle
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE Connect ( host       : ARRAY OF CHAR;
+                    port       : CARDINAL;
+                    protocol   : Protocol;
+                    VAR sock   : Socket;
+                    VAR status : Status );
+
+PROCEDURE Listen  ( bindAddr   : ARRAY OF CHAR; (* "" for all interfaces *)
+                    port       : CARDINAL;
+                    protocol   : Protocol;      (* TCP or SCTP *)
+                    backlog    : CARDINAL;
+                    VAR sock   : Socket;
+                    VAR status : Status );
+
+PROCEDURE BindAdd ( sock       : Socket;
+                    bindAddr   : ARRAY OF CHAR;
+                    port       : CARDINAL;
+                    VAR status : Status );
+
+PROCEDURE Accept  ( listener   : Socket;
+                    VAR client : Socket;
+                    VAR status : Status );
+
+PROCEDURE Close   ( VAR sock   : Socket;
+                    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Socket Options & Inspection
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE SetBlocking  ( sock : Socket; enable : BOOLEAN; VAR status : Status );
+PROCEDURE SetReuseAddr ( sock : Socket; enable : BOOLEAN; VAR status : Status );
+PROCEDURE SetNoDelay   ( sock : Socket; enable : BOOLEAN; VAR status : Status );
+PROCEDURE SetTimeout   ( sock : Socket; recvMs, sendMs : CARDINAL; VAR status : Status );
+
+PROCEDURE PeerAddress  ( sock       : Socket;
+                         VAR host   : ARRAY OF CHAR;
+                         VAR port   : CARDINAL;
+                         VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Stream & Connected I/O (TCP, SCTP, connected UDP)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE Send    ( sock       : Socket;
+                    buf        : ARRAY OF BYTE;
+                    len        : CARDINAL;
+                    VAR sent   : CARDINAL;
+                    VAR status : Status );
+
+PROCEDURE Receive ( sock       : Socket;
+                    VAR buf    : ARRAY OF BYTE;
+                    maxLen     : CARDINAL;
+                    VAR got    : CARDINAL;
+                    VAR status : Status );
+
+PROCEDURE SendString  ( sock : Socket; str : ARRAY OF CHAR; VAR status : Status );
+PROCEDURE ReceiveLine ( sock : Socket; VAR line : ARRAY OF CHAR; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Connectionless Datagram I/O (UDP)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE OpenUDP  ( family : Family; VAR sock : Socket; VAR status : Status );
+
+PROCEDURE SendTo   ( sock       : Socket;
+                     host       : ARRAY OF CHAR;
+                     port       : CARDINAL;
+                     buf        : ARRAY OF BYTE;
+                     len        : CARDINAL;
+                     VAR sent   : CARDINAL;
+                     VAR status : Status );
+
+PROCEDURE RecvFrom ( sock       : Socket;
+                     VAR buf     : ARRAY OF BYTE;
+                     maxLen     : CARDINAL;
+                     VAR got    : CARDINAL;
+                     VAR peer   : ARRAY OF CHAR;
+                     VAR port   : CARDINAL;
+                     VAR status : Status );
+
+END Sockets.
+```
 ## Storage
 
 ```modula-2
