@@ -10,6 +10,7 @@
 - [Curses](#curses)
 - [ErrNumbers](#errnumbers)
 - [InOut](#inout)
+- [LongCardMath](#longcardmath)
 - [MathLib](#mathlib)
 - [MemPools](#mempools)
 - [NumConv](#numconv)
@@ -519,6 +520,52 @@ DEFINITION MODULE InOut;
    (* EOF at standard input *)
 
 END InOut.
+```
+
+## LongCardMath
+
+```modula-2
+DEFINITION MODULE LongCardMath;
+
+(* Math Library for Type LONGCARD *)
+
+FROM SYSTEM IMPORT TSIZE;
+
+(* --------------------------------------------------------------------------
+ * Bit width of type LONGCARD
+ * ----------------------------------------------------------------------- *)
+
+CONST Bitwidth = TSIZE(LONGCARD) * 8;
+
+(* --------------------------------------------------------------------------
+ * Bit index type
+ * ----------------------------------------------------------------------- *)
+
+TYPE BitIndex = LONGCARD [0..Bitwidth-1];
+
+(* --------------------------------------------------------------------------
+ * Maximum decimal digit count for LONGCARD values
+ * ----------------------------------------------------------------------- *)
+
+CONST MaxDecimalDigits = ((Bitwidth * 77) DIV 256) + 1;
+
+(* --------------------------------------------------------------------------
+ * Decimal digit range type
+ * ----------------------------------------------------------------------- *)
+
+TYPE DigitRange = LONGCARD [0..MaxDecimalDigits];
+
+(* --------------------------------------------------------------------------
+ * Functions
+ * ----------------------------------------------------------------------- *)
+
+PROCEDURE pow2 ( n : BitIndex ) : LONGCARD;
+PROCEDURE log2 ( n : LONGCARD ) : LONGCARD;
+
+PROCEDURE pow10 ( n : DigitRange ) : LONGCARD;
+PROCEDURE log10 ( n : LONGCARD ) : LONGCARD;
+
+END LongCardMath.
 ```
 
 ## MathLib
