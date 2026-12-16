@@ -24,9 +24,10 @@
 
 ### Character Manipulation
 
-- [ISO646](#iso646)
-- [UNICHAR](#unichar)
+- [Char](#char)
+- [Unichar](#unichar)
 - [Utf8](#utf8)
+- [ISO646](#iso646)
 
 ### String Manipulation
 
@@ -39,6 +40,8 @@
 
 ### Miscellaneous
 - [Exceptions](#exceptions)
+- [Hash](#hash)
+- [LongHash](#longhash)
 - [TclTk](#tcltk)
 
 ---
@@ -1434,6 +1437,7 @@ DEFINITION MODULE Strings;
 
 END Strings.
 ```
+
 ## Exceptions
 
 ```modula-2
@@ -1448,6 +1452,102 @@ PROCEDURE SetJmp (VAR exc : Exception) : LONGINT;
 PROCEDURE LongJmp (VAR exc : Exception; val : LONGINT);
 
 END Exceptions.
+```
+
+## Hash
+
+```modula-2
+DEFINITION MODULE Hash;
+
+(* General Purpose 32-bit Hash Function *)
+
+FROM SYSTEM IMPORT TSIZE;
+
+(* ---------------------------------------------------------------------------
+ * 32-bit key type
+ * ------------------------------------------------------------------------ *)
+
+TYPE Key = CARDINAL32;
+
+(* ---------------------------------------------------------------------------
+ * Key bitwidth
+ * ------------------------------------------------------------------------ *)
+
+CONST Bitwidth = TSIZE(Key) * 8;
+
+(* ---------------------------------------------------------------------------
+ * Initial value for incremental hash calculation
+ * ------------------------------------------------------------------------ *)
+
+CONST InitialValue = 0;
+
+(* ---------------------------------------------------------------------------
+ * Function:  Hash.valueForNextChar( hash, ch )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE valueForNextChar ( hash : Key; ch : CHAR ) : Key;
+
+(* ---------------------------------------------------------------------------
+ * Function:  Hash.finalValue( hash )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE finalValue ( hash : Key ) : Key;
+
+(* ---------------------------------------------------------------------------
+ * Function:  Hash.valueForArray( array )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE valueForArray ( VAR (* CONST *) array : ARRAY OF CHAR ) : Key;
+
+END Hash.
+```
+
+## LongHash
+
+```modula-2
+DEFINITION MODULE LongHash;
+
+(* General Purpose 64-bit Hash Function *)
+
+FROM SYSTEM IMPORT TSIZE;
+
+(* ---------------------------------------------------------------------------
+ * 64-bit key type
+ * ------------------------------------------------------------------------ *)
+
+TYPE Key = CARDINAL64;
+
+(* ---------------------------------------------------------------------------
+ * Key bitwidth
+ * ------------------------------------------------------------------------ *)
+
+CONST Bitwidth = TSIZE(Key) * 8;
+
+(* ---------------------------------------------------------------------------
+ * Initial value for incremental hash calculation
+ * ------------------------------------------------------------------------ *)
+
+CONST InitialValue = 0;
+
+(* ---------------------------------------------------------------------------
+ * Function:  Hash.valueForNextChar( hash, ch )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE valueForNextChar ( hash : Key; ch : CHAR ) : Key;
+
+(* ---------------------------------------------------------------------------
+ * Function:  Hash.finalValue( hash )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE finalValue ( hash : Key ) : Key;
+
+(* ---------------------------------------------------------------------------
+ * Function:  Hash.valueForArray( array )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE valueForArray ( VAR (* CONST *) array : ARRAY OF CHAR ) : Key;
+
+END LongHash.
 ```
 
 ## TclTk
