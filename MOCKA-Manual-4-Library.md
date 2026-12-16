@@ -1531,19 +1531,19 @@ CONST Bitwidth = TSIZE(Key) * 8;
 CONST InitialValue = 0;
 
 (* ---------------------------------------------------------------------------
- * Function:  Hash.valueForNextChar( hash, ch )
+ * Function:  LongHash.valueForNextChar( hash, ch )
  * ------------------------------------------------------------------------ *)
 
 PROCEDURE valueForNextChar ( hash : Key; ch : CHAR ) : Key;
 
 (* ---------------------------------------------------------------------------
- * Function:  Hash.finalValue( hash )
+ * Function:  LongHash.finalValue( hash )
  * ------------------------------------------------------------------------ *)
 
 PROCEDURE finalValue ( hash : Key ) : Key;
 
 (* ---------------------------------------------------------------------------
- * Function:  Hash.valueForArray( array )
+ * Function:  LongHash.valueForArray( array )
  * ------------------------------------------------------------------------ *)
 
 PROCEDURE valueForArray ( VAR (* CONST *) array : ARRAY OF CHAR ) : Key;
@@ -1575,6 +1575,12 @@ TYPE Key = RECORD
 END;
 
 (* ---------------------------------------------------------------------------
+ * Function:  MD5.isEqual( d1, d2 )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE isEqual ( d1, d2 : Digest ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
  * Procedure:  MD5.SetInitialValue( hash )
  * ------------------------------------------------------------------------ *)
 
@@ -1587,16 +1593,29 @@ PROCEDURE SetInitialValue ( VAR hash : Key );
 PROCEDURE ValueForNextChar ( VAR hash : Key; ch : CHAR );
 
 (* ---------------------------------------------------------------------------
+ * Procedure:  MD5.ValueForNextByte( hash, byte )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE ValueForNextByte ( VAR hash : Key; byte : BYTE );
+
+(* ---------------------------------------------------------------------------
  * Procedure:  MD5.SetFinalValue( hash )
  * ------------------------------------------------------------------------ *)
 
 PROCEDURE SetFinalValue ( VAR hash : Key );
 
 (* ---------------------------------------------------------------------------
- * Procedure:  MD5.ValueForArray( hash, array )
+ * Procedure:  MD5.ValueForCharArray( hash, array )
  * ------------------------------------------------------------------------ *)
 
-PROCEDURE ValueForArray
+PROCEDURE ValueForCharArray
+  ( VAR hash : Key; VAR (* CONST *) array : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * Procedure:  MD5.ValueForByteArray( hash, array )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE ValueForByteArray
   ( VAR hash : Key; VAR (* CONST *) array : ARRAY OF BYTE );
 
 END MD5.
