@@ -713,7 +713,7 @@ END RealConv.
 
 ## Signals
 
-```modula2
+```modula-2
 FOREIGN DEFINITION MODULE Signals;
 
   FROM SysLib IMPORT
@@ -1571,7 +1571,7 @@ END Threads.
 
 ## libc
 
-```modula2
+```modula-2
 FOREIGN DEFINITION MODULE libc;
 
 FROM SYSTEM IMPORT ADDRESS;
