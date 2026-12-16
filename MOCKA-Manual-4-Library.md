@@ -23,6 +23,7 @@
 - [SysLib.linux](#syslib.linux)
 - [TclTk](#tcltk)
 - [TextIO](#textio)
+- [Threads](#threads)
 - [libc](#libc)
 - [miscc](#miscc)
 
@@ -1493,7 +1494,79 @@ PROCEDURE Erase (VAR name : ARRAY OF CHAR; VAR ok : BOOLEAN);
 (* On exit 'ok' indicates success.           *)
 
 END TextIO.
+```
 
+## Threads
+
+```modula-2
+DEFINITION MODULE Threads;
+
+(* Modula-2 Interface to POSIX Threads (pthreads) *)
+
+FROM SYSTEM IMPORT ADDRESS;
+
+(* ---------------------------------------------------------------------------
+ * Status & Opaque Handles
+ * ------------------------------------------------------------------------ *)
+
+TYPE Status =
+  ( Success,        (* Operation completed successfully *)
+    Failure,        (* General or underlying pthread error *)
+    InvalidHandle,  (* Operation on uninitialised or destroyed handle *)
+    TimedOut,       (* Condition wait timed out *)
+    Busy );         (* TryLock failed because mutex is already locked *)
+
+TYPE
+  Thread;    (* OPAQUE *)
+  Mutex;     (* OPAQUE *)
+  CondVar;   (* OPAQUE *)
+
+(* Entry point signature matching C ABI: void *(*start_routine)(void *) *)
+TYPE ThreadProc = PROCEDURE ( ADDRESS ) : ADDRESS;
+
+(* ---------------------------------------------------------------------------
+ * Thread Lifecycle
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE Create ( proc       : ThreadProc;
+                   arg        : ADDRESS;
+                   VAR thread : Thread;
+                   VAR status : Status );
+
+PROCEDURE Join   ( VAR thread : Thread;
+                   VAR result : ADDRESS;
+                   VAR status : Status );
+
+PROCEDURE Detach ( VAR thread : Thread;
+                   VAR status : Status );
+
+PROCEDURE Exit   ( result : ADDRESS );
+PROCEDURE Yield  ();
+
+(* ---------------------------------------------------------------------------
+ * Mutexes
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE InitMutex    ( VAR mtx : Mutex; VAR status : Status );
+PROCEDURE DestroyMutex ( VAR mtx : Mutex; VAR status : Status );
+
+PROCEDURE Lock         ( mtx : Mutex; VAR status : Status );
+PROCEDURE TryLock      ( mtx : Mutex; VAR status : Status );
+PROCEDURE Unlock       ( mtx : Mutex; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Condition Variables
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE InitCond     ( VAR cond : CondVar; VAR status : Status );
+PROCEDURE DestroyCond  ( VAR cond : CondVar; VAR status : Status );
+
+PROCEDURE Wait         ( cond : CondVar; mtx : Mutex; VAR status : Status );
+PROCEDURE TimedWait    ( cond : CondVar; mtx : Mutex; timeoutMs : CARDINAL; VAR status : Status );
+PROCEDURE Signal       ( cond : CondVar; VAR status : Status );
+PROCEDURE Broadcast    ( cond : CondVar; VAR status : Status );
+
+END Threads.
 ```
 
 ## libc
