@@ -42,6 +42,7 @@
 - [Exceptions](#exceptions)
 - [Hash](#hash)
 - [LongHash](#longhash)
+- [MD5](#md5)
 - [TclTk](#tcltk)
 
 ---
@@ -1548,6 +1549,57 @@ PROCEDURE finalValue ( hash : Key ) : Key;
 PROCEDURE valueForArray ( VAR (* CONST *) array : ARRAY OF CHAR ) : Key;
 
 END LongHash.
+```
+
+## MD5
+
+```modula-2
+DEFINITION MODULE MD5;
+
+(* RFC 1321 128-bit Message-Digest *)
+
+FROM SYSTEM IMPORT TSIZE, BYTE;
+
+(* ---------------------------------------------------------------------------
+ * 128-bit digest key type
+ * ------------------------------------------------------------------------ *)
+
+TYPE Digest = ARRAY [0..3] OF CARDINAL32;
+
+CONST Bitwidth = TSIZE(Digest) * 8;
+
+TYPE Key = RECORD
+  digest : Digest;
+  count  : ARRAY [0..1] OF CARDINAL32;
+  buffer : ARRAY [0..63] OF BYTE;
+END;
+
+(* ---------------------------------------------------------------------------
+ * Procedure:  MD5.SetInitialValue( hash )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE SetInitialValue ( VAR hash : Key );
+
+(* ---------------------------------------------------------------------------
+ * Procedure:  MD5.ValueForNextChar( hash, ch )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE ValueForNextChar ( VAR hash : Key; ch : CHAR );
+
+(* ---------------------------------------------------------------------------
+ * Procedure:  MD5.SetFinalValue( hash )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE SetFinalValue ( VAR hash : Key );
+
+(* ---------------------------------------------------------------------------
+ * Procedure:  MD5.ValueForArray( hash, array )
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE ValueForArray
+  ( VAR hash : Key; VAR (* CONST *) array : ARRAY OF BYTE );
+
+END MD5.
 ```
 
 ## TclTk
