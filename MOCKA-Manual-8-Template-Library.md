@@ -10,6 +10,7 @@
 - [PQ](#pq)
 - [Patricia](#patricia)
 - [Splay](#splay)
+- [Sort](#sort)
 
 ---
 
@@ -1075,6 +1076,61 @@ PROCEDURE Dispose ( VAR tree : <#TreeType#> );
 END <#ModuleIdent#>.
 ```
 
+## Sort
+
+```modula-2
+DEFINITION MODULE <#ModuleIdent#>;
+
+(* In-Place Array Sorting *)
+
+FROM Collections IMPORT Order;
+
+(* ---------------------------------------------------------------------------
+ * Element type
+ * ------------------------------------------------------------------------ *)
+
+TYPE Element = <#ElementType#>;
+
+(* ---------------------------------------------------------------------------
+ * Comparison Handler type
+ * ---------------------------------------------------------------------------
+ *
+ * Returns:
+ *  o  -1 if <elem1> precedes <elem2>
+ *  o   0 if <elem1> is equal to <elem2>
+ *  o  +1 if <elem1> follows <elem2> *)
+
+TYPE CompareProc = PROCEDURE ( Element, Element ) : INTEGER;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.Sort( array, order )
+ * ---------------------------------------------------------------------------
+ *
+ * Sorts <array> in-place according to <order>. *)
+
+PROCEDURE Sort ( VAR array : ARRAY OF Element; order : Order );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.SortWith( array, compare, order )
+ * ---------------------------------------------------------------------------
+ *
+ * Sorts <array> in-place using custom comparison function <compare> according
+ * to <order>. *)
+
+PROCEDURE SortWith
+  ( VAR array : ARRAY OF Element; compare : CompareProc; order : Order );
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.isSorted( array, order )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if <array> is sorted according to <order>, FALSE otherwise. *)
+
+PROCEDURE isSorted
+  ( VAR (* CONST *) array : ARRAY OF Element; order : Order ) : BOOLEAN;
+
+END <#ModuleIdent#>.
+```
 ---
 
 [« Chapter 7 : Regex Library](/trijezdci/MOCKA/wiki/MOCKA-Manual-7-Regex-Library) | [Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 9 : Utilities »](/trijezdci/MOCKA/wiki/MOCKA-Manual-9-Utilities)
