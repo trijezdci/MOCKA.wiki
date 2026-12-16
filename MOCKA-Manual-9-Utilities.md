@@ -228,4 +228,4 @@ Delouser LegacyModule.mod
 
 ---
 
-[« Chapter 8 : Template Library](MOCKA-Manual-8-Template-Library) | [Table of Contents](Home)
+[« Chapter 8 : Template Library](MOCKA-Manual-8-Template-Library) | [Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 9 : Utilities »](/trijezdci/MOCKA/wiki/MOCKA-Manual-9-Utilities)
