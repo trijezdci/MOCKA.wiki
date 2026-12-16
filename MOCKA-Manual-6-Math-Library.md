@@ -6,6 +6,11 @@
 - [LongCardMath](#longcardmath)
 - [IntegerMath](#integermath)
 - [LongIntMath](#longintmath)
+- [RealMath](#realmath)
+- [LongRealMath](#longrealmath)
+
+### Legacy API
+
 - [MathLib](#mathlib)
 
 ---
@@ -163,6 +168,114 @@ PROCEDURE tmod ( i, j : LONGINT ) : LONGINT;
 
 END LongIntMath.
 ```
+
+## RealMath
+
+```modula-2
+DEFINITION MODULE RealMath;
+  
+CONST
+  e   = 2.7182818285;
+  pi  = 3.1415926536;
+  tau = 6.2831853071;
+  phi = 1.6180339887;
+
+PROCEDURE sqrt ( x : REAL ) : REAL;
+(* calculates the square root of 'r' *)
+   
+PROCEDURE exp ( x : REAL ) : REAL;
+(* calculates 'e' to the power of 'r', 'e' Euler's number *)
+
+PROCEDURE ln ( x : REAL ) : REAL;
+(* calculates natural logarithm of 'r' *)
+
+PROCEDURE pow10 ( x : REAL ) : REAL;
+(* calculates 10 to the power of 'x' *)
+
+PROCEDURE log10 ( x : REAL ) : REAL;
+(* calculates base-10 logarithm of 'x' *)
+
+PROCEDURE sin ( x : REAL ) : REAL;
+(* calculates sine of 'x' *)
+
+PROCEDURE cos ( x : REAL ) : REAL;
+(* calculates cosine of 'x' *)
+
+PROCEDURE tan ( x : REAL ) : REAL;
+(* calculates tangent of 'x' *)
+
+PROCEDURE cot ( x : REAL ) : REAL;
+(* calculates cotangent of 'x' *)
+
+PROCEDURE arcsin ( x : REAL ) : REAL;
+(* calculates arc sine of 'x' *)
+
+PROCEDURE arccos ( x : REAL ) : REAL;
+(* calculates arc cosine of 'x' *)
+
+PROCEDURE arctan ( x : REAL ) : REAL;
+(* calculates arc tangent of 'x' *)
+
+PROCEDURE arctan2 ( y, x : REAL ) : REAL;
+(* calculates 4-quadrant arc tangent of 'y/x' *)
+  
+END RealMath.
+```
+
+## LongRealMath
+
+```modula-2
+DEFINITION MODULE LongRealMath;
+  
+CONST
+  e   = 2.7182818284590452354;
+  pi  = 3.1415926535897932385;
+  tau = 6.2831853071795864769;
+  phi = 1.6180339887498948482;
+
+PROCEDURE sqrt ( x : LONGREAL ) : LONGREAL;
+(* calculates the square root of 'r' *)
+   
+PROCEDURE exp ( x : LONGREAL ) : LONGREAL;
+(* calculates 'e' to the power of 'r', 'e' Euler's number *)
+
+PROCEDURE ln ( x : LONGREAL ) : LONGREAL;
+(* calculates natural logarithm of 'r' *)
+
+PROCEDURE pow10 ( x : LONGREAL ) : LONGREAL;
+(* calculates 10 to the power of 'x' *)
+
+PROCEDURE log10 ( x : LONGREAL ) : LONGREAL;
+(* calculates base-10 logarithm of 'x' *)
+
+PROCEDURE sin ( x : LONGREAL ) : LONGREAL;
+(* calculates sine of 'x' *)
+
+PROCEDURE cos ( x : LONGREAL ) : LONGREAL;
+(* calculates cosine of 'x' *)
+
+PROCEDURE tan ( x : LONGREAL ) : LONGREAL;
+(* calculates tangent of 'x' *)
+
+PROCEDURE cot ( x : LONGREAL ) : LONGREAL;
+(* calculates cotangent of 'x' *)
+
+PROCEDURE arcsin ( x : LONGREAL ) : LONGREAL;
+(* calculates arc sine of 'x' *)
+
+PROCEDURE arccos ( x : LONGREAL ) : LONGREAL;
+(* calculates arc cosine of 'x' *)
+
+PROCEDURE arctan ( x : LONGREAL ) : LONGREAL;
+(* calculates arc tangent of 'x' *)
+
+PROCEDURE arctan2 ( y, x : LONGREAL ) : LONGREAL;
+(* calculates 4-quadrant arc tangent of 'y/x' *)
+  
+END LongRealMath.
+```
+
+# Legacy API
 
 ## MathLib
 
