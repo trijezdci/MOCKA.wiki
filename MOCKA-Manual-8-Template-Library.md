@@ -1,5 +1,9 @@
 # Modula-2 Template Library
 
+## Base Library
+
+- [Collections](#collections)
+
 ## Templates
 
 - [AAT](#aat)
@@ -13,6 +17,48 @@
 - [Sort](#sort)
 
 ---
+
+## Collections
+
+```modula-2
+DEFINITION MODULE Collections;
+
+(* Types and Constants Common Across All Collections *)
+
+TYPE
+
+(* ---------------------------------------------------------------------------
+ * Ordinal type for the size or capacity of collections
+ * ------------------------------------------------------------------------ *)
+
+    Capacity = CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * Universal key type for key/value collections
+ * ------------------------------------------------------------------------ *)
+
+    Key = [0 .. POW2(32) - 1];  (* 32-bit unsigned *)
+
+
+(* ---------------------------------------------------------------------------
+ * Status codes for all collections
+ * ------------------------------------------------------------------------ *)
+
+    Status = (
+        success,
+        invalidCapacity,
+        invalidCollection,
+        invalidKey,
+        invalidDataValue,
+        invalidHandler,
+        keyNotUnique,
+        entryNotFound,
+        collectionEmpty,
+        collectionFull,
+        allocationFailed );
+
+END Collections.
+```
 
 ## AAT
 
