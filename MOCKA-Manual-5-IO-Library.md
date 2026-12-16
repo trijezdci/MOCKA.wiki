@@ -31,6 +31,12 @@
 - [WordIO](#wordio)
 - [AddressIO](#addressio)
 
+### Legacy API
+
+- [BasicIO](#basicio)
+- [Byte_IO](#byte_io)
+- [InOut](#inout)
+
 ---
 
 ## IOStatus
