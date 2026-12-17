@@ -36,9 +36,7 @@
 - [String](#string)
 - [UniString](#unistring)
 
-- [Strings](#strings)
-
-### Conversion
+## Number/String Conversion
 
 - [NumConv](#numconv)
 - [RealConv](#realconv)
@@ -49,6 +47,10 @@
 - [LongHash](#longhash)
 - [MD5](#md5)
 - [TclTk](#tcltk)
+
+### Legacy API
+
+- [Strings](#strings)
 
 ---
 
