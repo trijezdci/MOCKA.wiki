@@ -33,13 +33,13 @@ TYPE
  * Ordinal type for the size or capacity of collections
  * ------------------------------------------------------------------------ *)
 
-    Capacity = CARDINAL;
+    Capacity = CARDINAL32;
 
 (* ---------------------------------------------------------------------------
  * Universal key type for key/value collections
  * ------------------------------------------------------------------------ *)
 
-    Key = [0 .. POW2(32) - 1];  (* 32-bit unsigned *)
+    Key = CARDINAL32;
 
 
 (* ---------------------------------------------------------------------------
@@ -47,17 +47,29 @@ TYPE
  * ------------------------------------------------------------------------ *)
 
     Status = (
-        success,
-        invalidCapacity,
-        invalidCollection,
-        invalidKey,
-        invalidDataValue,
-        invalidHandler,
-        keyNotUnique,
-        entryNotFound,
-        collectionEmpty,
-        collectionFull,
-        allocationFailed );
+        Success,
+        InvalidCapacity,
+        InvalidCollection,
+        InvalidKey,
+        InvalidDataValue,
+        InvalidHandler,
+        KeyNotUnique,
+        EntryNotFound,
+        CollectionEmpty,
+        CollectionFull,
+        AllocationFailed );
+
+(* ---------------------------------------------------------------------------
+ * Sort Order
+ * ------------------------------------------------------------------------ *)
+
+    SortOrder = ( Ascending, Descending );
+
+(* ---------------------------------------------------------------------------
+ * Comparison Result
+ * ------------------------------------------------------------------------ *)
+
+    Ordering = ( Precedes, Equals, Succeeds );
 
 END Collections.
 ```
@@ -1131,7 +1143,7 @@ DEFINITION MODULE <#ModuleIdent#>;
 
 (* Dynamic Strings *)
 
-FROM Collections IMPORT Status;
+FROM Collections IMPORT Status, Ordering;
 
 (* ---------------------------------------------------------------------------
  * Synonyms for status codes
@@ -1231,6 +1243,18 @@ PROCEDURE AssignChars
  * The status of the operation is passed back in <status>. *)
 
 PROCEDURE isEq ( string1, string2 : <#StringType#> ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.rank( string1, string2, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the rank of <string1> relative to <string2> after comparing their
+ * respective character arrays using the prevailing collation order set in
+ * in module Collation. Fails if NIL was passed for <string1> or <string2>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE rank ( string1, string2 : <#StringType#> ) : Ordering;
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.isMatch( string1, chars, status )
