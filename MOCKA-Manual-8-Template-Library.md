@@ -1229,7 +1229,7 @@ PROCEDURE newWithCapacity
  * ---------------------------------------------------------------------------
  *
  * Returns the capacity of string <string>, returns zero if NIL is passed
- * in for <tree>.
+ * in for <string>.
  *
  * The status of the operation is passed back in <status>. *)
 
@@ -1245,7 +1245,7 @@ PROCEDURE capacity ( string : <#StringType#>; VAR status : Status ) : CARDINAL;
 PROCEDURE isResizable ( string : <#StringType#> ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
- * function:  <#ModuleIdent#>.AssignChars( string, arr, status )
+ * function:  <#ModuleIdent#>.AssignChars( string, chars, status )
  * ---------------------------------------------------------------------------
  *
  * Stores character array <chars> in <string>, overwriting any characters that
@@ -1266,7 +1266,7 @@ PROCEDURE AssignChars
  *
  * The status of the operation is passed back in <status>. *)
 
-PROCEDURE isEq ( string1, string2 : <#StringType#> ) : BOOLEAN;
+PROCEDURE isEq ( string1, string2 : <#StringType#>; VAR status : Status ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.rank( string1, string2, status )
@@ -1278,10 +1278,10 @@ PROCEDURE isEq ( string1, string2 : <#StringType#> ) : BOOLEAN;
  *
  * The status of the operation is passed back in <status>. *)
 
-PROCEDURE rank ( string1, string2 : <#StringType#> ) : Ordering;
+PROCEDURE rank ( string1, string2 : <#StringType#>; VAR status : Status ) : Ordering;
 
 (* ---------------------------------------------------------------------------
- * function:  <#ModuleIdent#>.isMatch( string1, chars, status )
+ * function:  <#ModuleIdent#>.matches( string1, chars, status )
  * ---------------------------------------------------------------------------
  *
  * Returns TRUE if the character array in <string> matches <chars>.  Fails if
@@ -1289,7 +1289,8 @@ PROCEDURE rank ( string1, string2 : <#StringType#> ) : Ordering;
  *
  * The status of the operation is passed back in <status>. *)
 
-PROCEDURE matches ( string : <#StringType#>; chars : ARRAY OF Value ) : BOOLEAN;
+PROCEDURE matches
+  ( string : <#StringType#>; chars : ARRAY OF Value; VAR status : Status ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.charAtIndex( string, index, status )
@@ -1323,8 +1324,8 @@ PROCEDURE StoreAtIndex ( string : <#StringType#>;
  * function:  <#ModuleIdent#>.length( string, status )
  * ---------------------------------------------------------------------------
  *
- * Returns the length of the character string stored in <string>. Returns 0 if
- * <tree> if NIL is passed in for <tree>.
+ * Returns the length of the character string stored in <string>. Returns zero
+ * if NIL is passed in for <tree>.
  *
  * The status of the operation is passed in <status> *)
 
