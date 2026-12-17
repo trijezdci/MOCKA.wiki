@@ -36,6 +36,7 @@
 - [UniCharArr](#unichararr)
 - [String](#string)
 - [UniString](#unistring)
+- [LocalizedString](#localizedstring)
 
 ### Number/String Conversion
 
@@ -2330,6 +2331,36 @@ PROCEDURE WithMutableCharsDo ( string : UniStringT;
                                action : MutableCharArrayHandler );
 
 END UniString.
+```
+
+## LocalizedString
+
+```modula-2
+DEFINITION MODULE LocalizedString;
+
+(* Cocoa-Style Localized Strings *)
+
+FROM UniString IMPORT UniStringT;
+
+TYPE Status =
+  ( Success,
+    FileNotFound,
+    SyntaxError,
+    BufferTooSmall,
+    AllocationFailed );
+
+(* Locate and parse <progName> translations for the current user locale. *)
+PROCEDURE ReadTranslations ( progName : ARRAY OF CHAR; VAR status : Status );
+
+(* Return localized string for <key>, or a string containing <key> if unmapped. *)
+PROCEDURE forKey ( key : ARRAY OF CHAR ) : UniStringT;
+
+(* Copy localized string for <key> into <chrArr> with UCHR(0) terminator. *)
+PROCEDURE GetUniCharArray ( key : ARRAY OF CHAR;
+                            VAR chrArr : ARRAY OF UNICHAR;
+                            VAR status : Status );
+
+END LocalizedString.
 ```
 
 ## Exceptions
