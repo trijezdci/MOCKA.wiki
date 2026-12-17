@@ -1736,6 +1736,562 @@ PROCEDURE Concat3 ( chrArr1,
 END UniCharArr.
 ```
 
+## String
+
+```modula-2
+DEFINITION MODULE String;
+
+(* Dynamic Strings *)
+
+FROM Collections IMPORT Status, Ordering;
+
+(* ---------------------------------------------------------------------------
+ * Synonyms for status codes
+ * ------------------------------------------------------------------------ *)
+
+CONST
+  InvalidString = InvalidCollection;
+
+(* ---------------------------------------------------------------------------
+ * Opaque handle type:  String.String
+ * ------------------------------------------------------------------------ *)
+
+TYPE String; (* OPAQUE *)
+
+TYPE StringT = String; (* for unqualified Import *)
+
+(* ---------------------------------------------------------------------------
+ * function:  String.new( status )
+ * ---------------------------------------------------------------------------
+ *
+ * Creates and returns a new string object. Returns NIL if the string object
+ * could not be created.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE new ( VAR status : Status ) : StringT;
+
+(* ---------------------------------------------------------------------------
+ * function:  String.newWithChars( chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Creates and returns a new string object, initialised with <chars>. Returns
+ * NIL if the string object could not be created.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE newWithChars
+  ( chars : ARRAY OF CHAR; VAR status : Status ) : StringT;
+
+(* ---------------------------------------------------------------------------
+ * function:  String.newWithCapacity( capacity, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Creates and returns a new string object with the given storage capacity.
+ * Returns NIL if the string object could not be created.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE newWithCapacity
+  ( capacity : CARDINAL; VAR status : Status ) : StringT;
+
+(* ---------------------------------------------------------------------------
+ * function:  String.status( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the status of the last operation on string object <string>. *)
+
+PROCEDURE status ( VAR string : StringT ) : Status;
+
+(* ---------------------------------------------------------------------------
+ * function:  String.capacity( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the capacity of string <string>, returns zero if NIL is passed
+ * in for <string>. *)
+
+PROCEDURE capacity ( string : StringT ) : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  String.Retain( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Increments the reference count of string object <string>. *)
+
+PROCEDURE Retain ( VAR string : StringT );
+
+(* ---------------------------------------------------------------------------
+ * function:  String.Release( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Decements the reference count of string object <string>.  Deallocates the
+ * object and passes back NIL if its reference count has reached zero. *)
+
+PROCEDURE Release ( VAR string : StringT );
+
+(* ---------------------------------------------------------------------------
+ * function:  String.isResizable( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the capacity of <string> can change after <string> has been
+ * instantiated, returns FALSE otherwise. *)
+
+PROCEDURE isResizable ( string : StringT ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  String.AssignChars( string, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Stores character array <chars> in <string>, overwriting any characters that
+ * may be stored in <string>. Fails if the operation would exceed the capacity
+ * of <string> or if NIL is passed for <string>. *)
+
+PROCEDURE AssignChars
+  ( string : StringT; chars : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.CopyChars( string, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies the character string stored in <string> into <buffer> followed by a
+ * terminating NUL terminator.  Fails if NIL is passed in for <string> or if
+ * the capacity of <buffer> is insufficient to hold all characters stored in
+ * <string> and the NUL terminator. *)
+
+PROCEDURE CopyChars
+  ( string : StringT; VAR buffer : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.CopySlice( string, start, end, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies slice [start..end] from <string> into <buffer> adding a trailing NUL
+ * terminator.  Fails if NIL is passed in for <string>,  or if <start> is
+ * greater than <end>, or if the capacity of <buffer> is insufficient to hold
+ * the characters of the specified slice and the NUL terminator. *)
+
+PROCEDURE CopySlice ( string : StringT;
+                      start,
+                      end    : CARDINAL;
+                  VAR buffer : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * function:  String.isEq( string1, string2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the character arrays in <string1> and <string2> match.
+ * Fails if NIL was passed for <string1> or <string2>. *)
+
+PROCEDURE isEq ( string1, string2 : StringT ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  String.rank( string1, string2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the rank of <string1> relative to <string2> after comparing their
+ * respective character arrays using the prevailing collation order setting
+ * in module Collation. Fails if NIL was passed for <string1> or <string2>. *)
+
+PROCEDURE rank ( string1, string2 : StringT ) : Ordering;
+
+(* ---------------------------------------------------------------------------
+ * function:  String.matches( string, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the character array in <string> matches <chars>.  Fails if
+ * NIL was passed for <string>. *)
+
+PROCEDURE matches
+  ( string : StringT; chars : ARRAY OF CHAR ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.charAtIndex( string, index )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the character stored at index <index> in <string>.  Fails if a NIL
+ * value was passed in for <string>, if no character exists at <index>, or if
+ * <index> is out of bounds. *)
+
+PROCEDURE charAtIndex
+  ( string : StringT; index : CARDINAL ) : CHAR;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.StoreAtIndex( string, index, char )
+ * ---------------------------------------------------------------------------
+ *
+ * Stores <char> at <index> in <string>.  Replaces any existing character at
+ * <index>.  Fails if NIL is passed in for <string> or <index> is equal or
+ * greater than the length of the stored string. *)
+
+PROCEDURE StoreAtIndex ( string : StringT;
+                         index  : CARDINAL;
+                         char   : CHAR );
+
+(* ---------------------------------------------------------------------------
+ * function:  String.length( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the length of the character string stored in <string>. Returns zero
+ * if NIL is passed in for <string>. *)
+
+PROCEDURE length ( string : StringT ) : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.AppendChars( string, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Appends <chars> to <string>.  Fails if NIL is passed in for <string> or if
+ * the operation would exceed the capacity of <string>. *)
+
+PROCEDURE AppendChars ( string : StringT;
+                        chars  : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.InsertChars( string, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Inserts <chars> at index <index> in <string>.  Fails if NIL is passed in
+ * for <string>, if index is equal or greater than the length of <string>, or
+ * if the operation would exceed the capacity of <string> *)
+
+PROCEDURE InsertChars ( string : StringT;
+                        index  : CARDINAL;
+                        chars  : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.ReplaceChars( string, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Replaces <chars> with an equal number of characters stored at index <index>
+ * in <string>.  Fails if NIL is passed in for <string>, if index is equal or
+ * greater than the length of <string>, or if the operation would exceed the
+ * capacity of <string>. *)
+
+PROCEDURE ReplaceChars ( string : StringT;
+                         index  : CARDINAL;
+                         chars  : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.RemoveChars( string, start, end )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes characters from start index <start> to end index <end> in <string>.
+ * Fails if NIL is passed in for <string>, if <start> or <end> is equal or
+ * greater than the length of <string>, or if <start> is greater than <end>. *)
+
+PROCEDURE RemoveChars ( string : StringT;
+                        start,
+                        end    : CARDINAL );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.withCharsDo( string, action )
+ * ---------------------------------------------------------------------------
+ *
+ * Passes the internal character array of <string> and its current length to
+ * handler <action> by value.  Fails if NIL is passed in for <string> or 
+ * or <action>. *)
+
+TYPE CharArrayHandler =
+  PROCEDURE ( (* storedArray *) ARRAY OF CHAR, (* currLen *) CARDINAL );
+
+PROCEDURE withCharsDo ( string : StringT;
+                        action : CharArrayHandler );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  String.withMutableCharsDo( string, action )
+ * ---------------------------------------------------------------------------
+ *
+ * Passes the internal character array of <string> and its current length to
+ * handler <action> by reference.  Fails if NIL is passed in for <string> or 
+ * or <action>. *)
+
+TYPE MutableCharArrayHandler =
+  PROCEDURE ( (* storedArray *) VAR ARRAY OF CHAR, (* currLen *) VAR CARDINAL );
+
+PROCEDURE withMutableCharsDo ( string : StringT;
+                               action : MutableCharArrayHandler );
+
+END String.
+```
+
+## UniString
+
+```modula-2
+DEFINITION MODULE UniString;
+
+(* Dynamic Strings *)
+
+FROM Collections IMPORT Status, Ordering;
+
+(* ---------------------------------------------------------------------------
+ * Synonyms for status codes
+ * ------------------------------------------------------------------------ *)
+
+CONST
+  InvalidString = InvalidCollection;
+
+(* ---------------------------------------------------------------------------
+ * Opaque handle type:  UniString.UniString
+ * ------------------------------------------------------------------------ *)
+
+TYPE UniString; (* OPAQUE *)
+
+TYPE UniStringT = UniString; (* for unqualified Import *)
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.new( status )
+ * ---------------------------------------------------------------------------
+ *
+ * Creates and returns a new string object. Returns NIL if the string object
+ * could not be created.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE new ( VAR status : Status ) : UniStringT;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.newWithChars( chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Creates and returns a new string object, initialised with <chars>. Returns
+ * NIL if the string object could not be created.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE newWithChars
+  ( chars : ARRAY OF CHAR; VAR status : Status ) : UniStringT;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.newWithCapacity( capacity, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Creates and returns a new string object with the given storage capacity.
+ * Returns NIL if the string object could not be created.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE newWithCapacity
+  ( capacity : CARDINAL; VAR status : Status ) : UniStringT;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.status( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the status of the last operation on string object <string>. *)
+
+PROCEDURE status ( VAR string : UniStringT ) : Status;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.capacity( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the capacity of string <string>, returns zero if NIL is passed
+ * in for <string>. *)
+
+PROCEDURE capacity ( string : UniStringT ) : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.Retain( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Increments the reference count of string object <string>. *)
+
+PROCEDURE Retain ( VAR string : UniStringT );
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.Release( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Decements the reference count of string object <string>.  Deallocates the
+ * object and passes back NIL if its reference count has reached zero. *)
+
+PROCEDURE Release ( VAR string : UniStringT );
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.isResizable( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the capacity of <string> can change after <string> has been
+ * instantiated, returns FALSE otherwise. *)
+
+PROCEDURE isResizable ( string : UniStringT ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.AssignChars( string, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Stores character array <chars> in <string>, overwriting any characters that
+ * may be stored in <string>. Fails if the operation would exceed the capacity
+ * of <string> or if NIL is passed for <string>. *)
+
+PROCEDURE AssignChars
+  ( string : UniStringT; chars : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.CopyChars( string, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies the character string stored in <string> into <buffer> followed by a
+ * terminating NUL terminator.  Fails if NIL is passed in for <string> or if
+ * the capacity of <buffer> is insufficient to hold all characters stored in
+ * <string> and the NUL terminator. *)
+
+PROCEDURE CopyChars
+  ( string : UniStringT; VAR buffer : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.CopySlice( string, start, end, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies slice [start..end] from <string> into <buffer> adding a trailing NUL
+ * terminator.  Fails if NIL is passed in for <string>,  or if <start> is
+ * greater than <end>, or if the capacity of <buffer> is insufficient to hold
+ * the characters of the specified slice and the NUL terminator. *)
+
+PROCEDURE CopySlice ( string : UniStringT;
+                      start,
+                      end    : CARDINAL;
+                  VAR buffer : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.isEq( string1, string2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the character arrays in <string1> and <string2> match.
+ * Fails if NIL was passed for <string1> or <string2>. *)
+
+PROCEDURE isEq ( string1, string2 : UniStringT ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.rank( string1, string2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the rank of <string1> relative to <string2> after comparing their
+ * respective character arrays using the prevailing collation order setting
+ * in module Collation. Fails if NIL was passed for <string1> or <string2>. *)
+
+PROCEDURE rank ( string1, string2 : UniStringT ) : Ordering;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.matches( string, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the character array in <string> matches <chars>.  Fails if
+ * NIL was passed for <string>. *)
+
+PROCEDURE matches
+  ( string : UniStringT; chars : ARRAY OF CHAR ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.charAtIndex( string, index )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the character stored at index <index> in <string>.  Fails if a NIL
+ * value was passed in for <string>, if no character exists at <index>, or if
+ * <index> is out of bounds. *)
+
+PROCEDURE charAtIndex
+  ( string : UniStringT; index : CARDINAL ) : CHAR;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.StoreAtIndex( string, index, char )
+ * ---------------------------------------------------------------------------
+ *
+ * Stores <char> at <index> in <string>.  Replaces any existing character at
+ * <index>.  Fails if NIL is passed in for <string> or <index> is equal or
+ * greater than the length of the stored string. *)
+
+PROCEDURE StoreAtIndex ( string : UniStringT;
+                         index  : CARDINAL;
+                         char   : CHAR );
+
+(* ---------------------------------------------------------------------------
+ * function:  UniString.length( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the length of the character string stored in <string>. Returns zero
+ * if NIL is passed in for <string>. *)
+
+PROCEDURE length ( string : UniStringT ) : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.AppendChars( string, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Appends <chars> to <string>.  Fails if NIL is passed in for <string> or if
+ * the operation would exceed the capacity of <string>. *)
+
+PROCEDURE AppendChars ( string : UniStringT;
+                        chars  : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.InsertChars( string, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Inserts <chars> at index <index> in <string>.  Fails if NIL is passed in
+ * for <string>, if index is equal or greater than the length of <string>, or
+ * if the operation would exceed the capacity of <string> *)
+
+PROCEDURE InsertChars ( string : UniStringT;
+                        index  : CARDINAL;
+                        chars  : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.ReplaceChars( string, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Replaces <chars> with an equal number of characters stored at index <index>
+ * in <string>.  Fails if NIL is passed in for <string>, if index is equal or
+ * greater than the length of <string>, or if the operation would exceed the
+ * capacity of <string>. *)
+
+PROCEDURE ReplaceChars ( string : UniStringT;
+                         index  : CARDINAL;
+                         chars  : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.RemoveChars( string, start, end )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes characters from start index <start> to end index <end> in <string>.
+ * Fails if NIL is passed in for <string>, if <start> or <end> is equal or
+ * greater than the length of <string>, or if <start> is greater than <end>. *)
+
+PROCEDURE RemoveChars ( string : UniStringT;
+                        start,
+                        end    : CARDINAL );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.WithCharsDo( string, action )
+ * ---------------------------------------------------------------------------
+ *
+ * Passes the internal character array of <string> and its current length to
+ * handler <action> by value.  Fails if NIL is passed in for <string> or 
+ * or <action>. *)
+
+TYPE CharArrayHandler =
+  PROCEDURE ( (* storedArray *) ARRAY OF CHAR, (* currLen *) CARDINAL );
+
+PROCEDURE WithCharsDo ( string : UniStringT;
+                        action : CharArrayHandler );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniString.WithMutableCharsDo( string, action )
+ * ---------------------------------------------------------------------------
+ *
+ * Passes the internal character array of <string> and its current length to
+ * handler <action> by reference.  Fails if NIL is passed in for <string> or 
+ * or <action>. *)
+
+TYPE MutableCharArrayHandler =
+  PROCEDURE ( (* storedArray *) VAR ARRAY OF CHAR, (* currLen *) VAR CARDINAL );
+
+PROCEDURE WithMutableCharsDo ( string : UniStringT;
+                               action : MutableCharArrayHandler );
+
+END UniString.
+```
+
 ## Exceptions
 
 ```modula-2
