@@ -18,12 +18,16 @@
 - [CtrlIO](#ctrlio)
 - [BoolIO](#boolio)
 - [CharIO](#chario)
+- [UnicharIO](#unichario)
 - [CardinalIO](#cardinalio)
 - [LongCardIO](#longcardio)
 - [IntegerIO](#integerio)
 - [LongIntIO](#longintio)
 - [RealIO](#realio)
 - [LongRealIO](#longrealio)
+
+- [CharArrIO](#chararrio)
+- [UniCharArrIO](#unichararrio)
 
 - [MD5IO](#md5io)
 
@@ -384,12 +388,14 @@ END ConsoleIO.
 ```modula-2
 DEFINITION MODULE PervasiveIO;
 
-IMPORT IOStatus+, StdIO+;
-IMPORT BoolIO+, CharIO+;
-IMPORT CardinalIO+, LongCardIO+;
-IMPORT IntegerIO+, LongIntIO+;
-IMPORT RealIO+, LongRealIO+;
-IMPORT CtrlIO+, CharArrIO+;
+IMPORT IOStatus+,
+  StdIO+, CtrlIO,
+  BoolIO+,
+  CharIO+; UniCharIO+,
+  CardinalIO+, LongCardIO+,
+  IntegerIO+, LongIntIO+,
+  RealIO+, LongRealIO+,
+  CharArrIO+, UniCharArrIO+;
 
 END PervasiveIO.
 ```
@@ -449,6 +455,27 @@ PROCEDURE StdWrite ( ch : CHAR; VAR stat : IOStatusT );
 PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; ch : CHAR; VAR stat : IOStatusT );
 
 END CharIO.
+```
+
+## UniCharIO
+
+## CharIO
+
+```
+DEFINITION MODULE UniCharIO;
+
+FROM StdIO IMPORT IOChan;
+FROM IOStatus IMPORT IOStatusT;
+
+PROCEDURE Read ( chan : IOChan; VAR ch : UNICHAR; VAR stat : IOStatusT );
+PROCEDURE Write ( chan : IOChan; ch : UNICHAR; VAR stat : IOStatusT );
+PROCEDURE WriteF ( chan : IOChan; fmt : ARRAY OF CHAR; ch : UNICHAR; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR ch : UNICHAR; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( ch : UNICHAR; VAR stat : IOStatusT );
+PROCEDURE StdWriteF ( fmt : ARRAY OF CHAR; ch : UNICHAR; VAR stat : IOStatusT );
+
+END UniCharIO.
 ```
 
 ## CardinalIO
@@ -584,6 +611,27 @@ PROCEDURE StdWriteF
   ( fmt : ARRAY OF CHAR; str : ARRAY OF CHAR; VAR stat : IOStatusT );
 
 END CharArrIO.
+```
+
+## UniCharArrIO
+
+```
+DEFINITION MODULE UniCharArrIO;
+
+FROM StdIO IMPORT IOChan;
+FROM IOStatus IMPORT IOStatusT;
+
+PROCEDURE Read ( chan : IOChan; VAR str : ARRAY OF UNICHAR; VAR stat : IOStatusT );
+PROCEDURE Write ( chan : IOChan; str : ARRAY OF UNICHAR; VAR stat : IOStatusT );
+PROCEDURE WriteF
+  ( chan : IOChan; fmt : ARRAY OF CHAR; str : ARRAY OF UNICHAR; VAR stat : IOStatusT );
+
+PROCEDURE StdRead ( VAR str : ARRAY OF UNICHAR; VAR stat : IOStatusT );
+PROCEDURE StdWrite ( str : ARRAY OF UNICHAR; VAR stat : IOStatusT );
+PROCEDURE StdWriteF
+  ( fmt : ARRAY OF CHAR; str : ARRAY OF UNICHAR; VAR stat : IOStatusT );
+
+END UniCharArrIO.
 ```
 
 ## MD5IO
