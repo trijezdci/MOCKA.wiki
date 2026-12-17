@@ -354,7 +354,7 @@ DEFINITION MODULE RadixPoint;
 
 TYPE Mode = ( Comma, Period );
 
-CONST Default = Period;
+CONST Fallback = Period;
 
 PROCEDURE mode ( ) : Mode;
 PROCEDURE SetMode ( mode : Mode );
