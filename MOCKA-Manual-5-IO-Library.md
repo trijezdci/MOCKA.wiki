@@ -337,7 +337,7 @@ DEFINITION MODULE Newline;
 
 TYPE Mode = ( LF, CR, CRLF );
 
-CONST Default = LF;
+CONST Fallback = LF;
 
 PROCEDURE mode ( ) : Mode;
 PROCEDURE SetMode ( mode : Mode );
