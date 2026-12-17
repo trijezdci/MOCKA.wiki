@@ -2059,7 +2059,7 @@ PROCEDURE new ( VAR status : Status ) : UniStringT;
  * The status of the operation is passed back in <status>. *)
 
 PROCEDURE newWithChars
-  ( chars : ARRAY OF CHAR; VAR status : Status ) : UniStringT;
+  ( chars : ARRAY OF UNICHAR; VAR status : Status ) : UniStringT;
 
 (* ---------------------------------------------------------------------------
  * function:  UniString.newWithCapacity( capacity, status )
@@ -2125,7 +2125,7 @@ PROCEDURE isResizable ( string : UniStringT ) : BOOLEAN;
  * of <string> or if NIL is passed for <string>. *)
 
 PROCEDURE AssignChars
-  ( string : UniStringT; chars : ARRAY OF CHAR );
+  ( string : UniStringT; chars : ARRAY OF UNICHAR );
 
 (* ---------------------------------------------------------------------------
  * procedure:  UniString.CopyChars( string, buffer )
@@ -2137,7 +2137,7 @@ PROCEDURE AssignChars
  * <string> and the NUL terminator. *)
 
 PROCEDURE CopyChars
-  ( string : UniStringT; VAR buffer : ARRAY OF CHAR );
+  ( string : UniStringT; VAR buffer : ARRAY OF UNICHAR );
 
 (* ---------------------------------------------------------------------------
  * procedure:  UniString.CopySlice( string, start, end, buffer )
@@ -2151,7 +2151,7 @@ PROCEDURE CopyChars
 PROCEDURE CopySlice ( string : UniStringT;
                       start,
                       end    : CARDINAL;
-                  VAR buffer : ARRAY OF CHAR );
+                  VAR buffer : ARRAY OF UNICHAR );
 
 (* ---------------------------------------------------------------------------
  * function:  UniString.isEq( string1, string2 )
@@ -2180,7 +2180,7 @@ PROCEDURE rank ( string1, string2 : UniStringT ) : Ordering;
  * NIL was passed for <string>. *)
 
 PROCEDURE matches
-  ( string : UniStringT; chars : ARRAY OF CHAR ) : BOOLEAN;
+  ( string : UniStringT; chars : ARRAY OF UNICHAR ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
  * procedure:  UniString.charAtIndex( string, index )
@@ -2191,7 +2191,7 @@ PROCEDURE matches
  * <index> is out of bounds. *)
 
 PROCEDURE charAtIndex
-  ( string : UniStringT; index : CARDINAL ) : CHAR;
+  ( string : UniStringT; index : CARDINAL ) : UNICHAR;
 
 (* ---------------------------------------------------------------------------
  * procedure:  UniString.StoreAtIndex( string, index, char )
@@ -2203,7 +2203,7 @@ PROCEDURE charAtIndex
 
 PROCEDURE StoreAtIndex ( string : UniStringT;
                          index  : CARDINAL;
-                         char   : CHAR );
+                         char   : UNICHAR );
 
 (* ---------------------------------------------------------------------------
  * function:  UniString.length( string )
@@ -2222,7 +2222,7 @@ PROCEDURE length ( string : UniStringT ) : CARDINAL;
  * the operation would exceed the capacity of <string>. *)
 
 PROCEDURE AppendChars ( string : UniStringT;
-                        chars  : ARRAY OF CHAR );
+                        chars  : ARRAY OF UNICHAR );
 
 (* ---------------------------------------------------------------------------
  * procedure:  UniString.InsertChars( string, index, chars )
@@ -2234,7 +2234,7 @@ PROCEDURE AppendChars ( string : UniStringT;
 
 PROCEDURE InsertChars ( string : UniStringT;
                         index  : CARDINAL;
-                        chars  : ARRAY OF CHAR );
+                        chars  : ARRAY OF UNICHAR );
 
 (* ---------------------------------------------------------------------------
  * procedure:  UniString.ReplaceChars( string, index, chars )
@@ -2247,7 +2247,7 @@ PROCEDURE InsertChars ( string : UniStringT;
 
 PROCEDURE ReplaceChars ( string : UniStringT;
                          index  : CARDINAL;
-                         chars  : ARRAY OF CHAR );
+                         chars  : ARRAY OF UNICHAR );
 
 (* ---------------------------------------------------------------------------
  * procedure:  UniString.RemoveChars( string, start, end )
@@ -2270,7 +2270,7 @@ PROCEDURE RemoveChars ( string : UniStringT;
  * or <action>. *)
 
 TYPE CharArrayHandler =
-  PROCEDURE ( (* storedArray *) ARRAY OF CHAR, (* currLen *) CARDINAL );
+  PROCEDURE ( (* storedArray *) ARRAY OF UNICHAR, (* currLen *) CARDINAL );
 
 PROCEDURE WithCharsDo ( string : UniStringT;
                         action : CharArrayHandler );
@@ -2284,7 +2284,7 @@ PROCEDURE WithCharsDo ( string : UniStringT;
  * or <action>. *)
 
 TYPE MutableCharArrayHandler =
-  PROCEDURE ( (* storedArray *) VAR ARRAY OF CHAR, (* currLen *) VAR CARDINAL );
+  PROCEDURE ( (* storedArray *) VAR ARRAY OF UNICHAR, (* currLen *) VAR CARDINAL );
 
 PROCEDURE WithMutableCharsDo ( string : UniStringT;
                                action : MutableCharArrayHandler );
