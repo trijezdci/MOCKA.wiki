@@ -28,6 +28,9 @@
 
 - [CharArrIO](#chararrio)
 - [UniCharArrIO](#unichararrio)
+- [StringIO](#stringio)
+- [UniStringIO](#unistringio)
+- [DictIO](#dictio)
 
 - [MD5IO](#md5io)
 
@@ -632,6 +635,26 @@ PROCEDURE StdWriteF
   ( fmt : ARRAY OF CHAR; str : ARRAY OF UNICHAR; VAR stat : IOStatusT );
 
 END UniCharArrIO.
+```
+
+## DictIO
+
+```modula-2
+DEFINITION MODULE DictIO;
+
+(* Property List Reader/Writer *)
+
+FROM StdIO IMPORT IOChan;
+FROM IOStatus IMPORT IOStatusT;
+FROM Dict IMPORT DictT;
+
+PROCEDURE ReadNew ( chan : IOChan; VAR dict : DictT; VAR status : IOStatusT );
+
+PROCEDURE Write ( chan : IOChan; dict : DictT; VAR status : IOStatusT );
+
+PROCEDURE StdWrite ( dict : DictT; VAR status : IOStatusT );
+
+END DictIO.
 ```
 
 ## MD5IO
