@@ -14,8 +14,9 @@
 - [PQ](#pq)
 - [Patricia](#patricia)
 - [Splay](#splay)
-- [Sort](#sort)
 - [Strings](#strings)
+
+- [Sort](#sort)
 
 ---
 
