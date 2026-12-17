@@ -2338,7 +2338,7 @@ END UniString.
 ```modula-2
 DEFINITION MODULE LocalizedString;
 
-(* Cocoa-Style Localized Strings *)
+(* Localized String Lookup *)
 
 FROM UniString IMPORT UniStringT;
 
