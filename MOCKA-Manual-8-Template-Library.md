@@ -1179,7 +1179,7 @@ FROM Collections IMPORT Status, Ordering;
  *
  * Returns the status of the last operation within <#ModuleIdent#>. *)
 
-PROCEDURE lastStatus () : BOOLEAN;
+PROCEDURE lastStatus () : Status;
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.CopyChars( chrArr, buffer )
@@ -1204,7 +1204,7 @@ PROCEDURE CopyChars ( chrArr : ARRAY OF <#ValueType#>;
  *
  * A subsequent call to lastStatus() returns the status of the operation. *)
 
-PROCEDURE CopySlice ( string : ARRAY OF <#ValueType#>;
+PROCEDURE CopySlice ( chrArr : ARRAY OF <#ValueType#>;
                       start,
                       end    : CARDINAL;
                   VAR buffer : ARRAY OF <#ValueType#> );
@@ -1241,7 +1241,7 @@ PROCEDURE length ( chrArr : ARRAY OF <#ValueType#> ) : CARDINAL;
  *
  * Removes leading and trailing whitespae from <chrArr>. *)
 
-PROCEDURE TrimWhitespace ( chrArr : ARRAY OF <#ValueType#> );
+PROCEDURE TrimWhitespace ( VAR chrArr : ARRAY OF <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.CollapseWhitespace( chrArr )
@@ -1250,7 +1250,7 @@ PROCEDURE TrimWhitespace ( chrArr : ARRAY OF <#ValueType#> );
  * Removes leading, trailing whitespace from <chrArr> and collapses sequences
  * of consecutive whitespace into a single whitespace within <chrArr>. *)
 
-PROCEDURE CollapseWhitespace ( chrArr : ARRAY OF <#ValueType#> );
+PROCEDURE CollapseWhitespace ( VAR chrArr : ARRAY OF <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.AppendChars( chrArr, chars, status )
@@ -1276,7 +1276,7 @@ PROCEDURE AppendChars ( VAR chrArr : ARRAY OF <#ValueType#>;
 
 PROCEDURE InsertChars ( VAR chrArr : ARRAY OF <#ValueType#>;
                             index  : CARDINAL;
-                            chars  : ARRAY OF Value );
+                            chars  : ARRAY OF <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.ReplaceChars( chrArr, index, chars )
@@ -1320,7 +1320,7 @@ PROCEDURE Concat2 ( chrArr1,
                  VAR target : ARRAY OF <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.Concat2( chrArr, start, end )
+ * procedure:  <#ModuleIdent#>.Concat3( chrArr, start, end )
  * ---------------------------------------------------------------------------
  *
  * Concatenates character arrays <chrArr1>, <chrArr2> and <chrArr3> into
