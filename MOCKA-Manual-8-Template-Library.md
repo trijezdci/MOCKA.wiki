@@ -1289,10 +1289,6 @@ PROCEDURE CopyChars ( string : <#StringType#>;
                   VAR buffer : ARRAY OF Value;
                   VAR status : Status );
 
-(* Copies slice [start..end] from <str> into <buf> with a trailing NUL. *)
-PROCEDURE CopySlice ( str : <#StringType#>; start, end : CARDINAL;
-                      VAR buf : ARRAY OF Value; VAR res : Status );
-
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.CopySlice( string, start, end, buffer, status )
  * ---------------------------------------------------------------------------
