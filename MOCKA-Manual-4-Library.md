@@ -31,6 +31,11 @@
 
 ### String Manipulation
 
+- [CharArr](#chararr)
+- [UniCharArr](#unichararr)
+- [String](#string)
+- [UniString](#unistring)
+
 - [Strings](#strings)
 
 ### Conversion
@@ -1385,6 +1390,348 @@ CONST
   RBRACE     = RIGHTBRACE;
 
 END ISO646.
+```
+
+## CharArr
+
+```modula-2
+DEFINITION MODULE CharArr;
+
+(* Character Array String Handling *)
+
+FROM Collections IMPORT Status, Ordering;
+
+(* ---------------------------------------------------------------------------
+ * function:  CharArr.lastStatus()
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the status of the last operation within CharArr. *)
+
+PROCEDURE lastStatus () : Status;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  CharArr.CopyChars( chrArr, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies character array <chrArr> into <buffer> and adds a NUL terminator.
+ * Fails if the capacity of <buffer> is insufficient to hold all characters of
+ * <chrArr> and the NUL terminator.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE CopyChars ( chrArr : ARRAY OF CHAR;
+                  VAR buffer : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  CharArr.CopySlice( chrArr, start, end, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies slice [start..end] from <chrArr> into <buffer> adding a trailing NUL
+ * terminator.  Fails if <start> is greater than <end>, or if the capacity of
+ * <buffer> is insufficient to hold the slice and the NUL terminator.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE CopySlice ( chrArr : ARRAY OF CHAR;
+                      start,
+                      end    : CARDINAL;
+                  VAR buffer : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * function:  CharArr.isEq( chrArr1, chrArr2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the character arrays <chrArr1> and <chrArr2> match>. *)
+
+PROCEDURE isEq ( chrArr1, chrArr2 : ARRAY OF CHAR ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  CharArr.rank( chrArr1, chrArr2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the rank of <chrArr1> relative to <chrArr2> after comparing them
+ * using the prevailing collation order setting in module Collation. *)
+
+PROCEDURE rank ( chrArr1, chrArr2 : ARRAY OF CHAR ) : Ordering;
+
+(* ---------------------------------------------------------------------------
+ * function:  CharArr.length( chrArr )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the length of the character string <chrArr>. *)
+
+PROCEDURE length ( chrArr : ARRAY OF CHAR ) : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  CharArr.TrimWhitespace( chrArr )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes leading and trailing whitespae from <chrArr>. *)
+
+PROCEDURE TrimWhitespace ( VAR chrArr : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * function:  CharArr.CollapseWhitespace( chrArr )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes leading, trailing whitespace from <chrArr> and collapses sequences
+ * of consecutive whitespace into a single whitespace within <chrArr>. *)
+
+PROCEDURE CollapseWhitespace ( VAR chrArr : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  CharArr.AppendChars( chrArr, chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Appends <chars> to <chrArr>.  Fails if the operation would exceed the
+ * capacity of <chrArr>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE AppendChars ( VAR chrArr : ARRAY OF CHAR;
+                            chars  : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  CharArr.InsertChars( chrArr, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Inserts <chars> at index <index> in <chrArr>.  Fails if index is equal or
+ * greater than the length of <chrArr>, or if the operation would exceed the
+ * capacity of <chrArr>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE InsertChars ( VAR chrArr : ARRAY OF CHAR;
+                            index  : CARDINAL;
+                            chars  : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  CharArr.ReplaceChars( chrArr, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Replaces <chars> with an equal number of characters stored at index <index>
+ * in <chrArr>.  Fails if index is equal or greater than the length of
+ * <chrArr>, or if the operation would exceed the capacity of <chrArr>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE ReplaceChars ( VAR chrArr : ARRAY OF CHAR;
+                         index  : CARDINAL;
+                         chars  : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  CharArr.RemoveChars( chrArr, start, end )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes characters from start index <start> to end index <end> in <chrArr>.
+ * Fails if <start> or <end> is equal or greater than the length of <chrArr>,
+ * or if <start> is greater than <end>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE RemoveChars ( VAR chrArr : ARRAY OF CHAR;
+                            start,
+                            end    : CARDINAL );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  CharArr.Concat2( chrArr1, chrArr2, target )
+ * ---------------------------------------------------------------------------
+ *
+ * Concatenates character arrays <chrArr1> and <chrArr2> into <target>.
+ * Fails if the result would exceed the capacity of <target>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE Concat2 ( chrArr1,
+                    chrArr2 : ARRAY OF CHAR;
+                 VAR target : ARRAY OF CHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  CharArr.Concat3( chrArr, start, end )
+ * ---------------------------------------------------------------------------
+ *
+ * Concatenates character arrays <chrArr1>, <chrArr2> and <chrArr3> into
+ * <target>.  Fails if the result would exceed the capacity of <target>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE Concat3 ( chrArr1,
+                    chrArr2,
+                    chrArr3 : ARRAY OF CHAR;
+                 VAR target : ARRAY OF CHAR );
+
+END CharArr.
+```
+
+## UniCharArr
+
+```modula-2
+DEFINITION MODULE UniCharArr;
+
+(* Character Array String Handling *)
+
+FROM Collections IMPORT Status, Ordering;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniCharArr.lastStatus()
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the status of the last operation within UniCharArr. *)
+
+PROCEDURE lastStatus () : Status;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniCharArr.CopyChars( chrArr, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies character array <chrArr> into <buffer> and adds a NUL terminator.
+ * Fails if the capacity of <buffer> is insufficient to hold all characters of
+ * <chrArr> and the NUL terminator.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE CopyChars ( chrArr : ARRAY OF UNICHAR;
+                  VAR buffer : ARRAY OF UNICHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniCharArr.CopySlice( chrArr, start, end, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies slice [start..end] from <chrArr> into <buffer> adding a trailing NUL
+ * terminator.  Fails if <start> is greater than <end>, or if the capacity of
+ * <buffer> is insufficient to hold the slice and the NUL terminator.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE CopySlice ( chrArr : ARRAY OF UNICHAR;
+                      start,
+                      end    : CARDINAL;
+                  VAR buffer : ARRAY OF UNICHAR );
+
+(* ---------------------------------------------------------------------------
+ * function:  UniCharArr.isEq( chrArr1, chrArr2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the character arrays <chrArr1> and <chrArr2> match>. *)
+
+PROCEDURE isEq ( chrArr1, chrArr2 : ARRAY OF UNICHAR ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniCharArr.rank( chrArr1, chrArr2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the rank of <chrArr1> relative to <chrArr2> after comparing them
+ * using the prevailing collation order setting in module Collation. *)
+
+PROCEDURE rank ( chrArr1, chrArr2 : ARRAY OF UNICHAR ) : Ordering;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniCharArr.length( chrArr )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the length of the character string <chrArr>. *)
+
+PROCEDURE length ( chrArr : ARRAY OF UNICHAR ) : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  UniCharArr.TrimWhitespace( chrArr )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes leading and trailing whitespae from <chrArr>. *)
+
+PROCEDURE TrimWhitespace ( VAR chrArr : ARRAY OF UNICHAR );
+
+(* ---------------------------------------------------------------------------
+ * function:  UniCharArr.CollapseWhitespace( chrArr )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes leading, trailing whitespace from <chrArr> and collapses sequences
+ * of consecutive whitespace into a single whitespace within <chrArr>. *)
+
+PROCEDURE CollapseWhitespace ( VAR chrArr : ARRAY OF UNICHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniCharArr.AppendChars( chrArr, chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Appends <chars> to <chrArr>.  Fails if the operation would exceed the
+ * capacity of <chrArr>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE AppendChars ( VAR chrArr : ARRAY OF UNICHAR;
+                            chars  : ARRAY OF UNICHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniCharArr.InsertChars( chrArr, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Inserts <chars> at index <index> in <chrArr>.  Fails if index is equal or
+ * greater than the length of <chrArr>, or if the operation would exceed the
+ * capacity of <chrArr>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE InsertChars ( VAR chrArr : ARRAY OF UNICHAR;
+                            index  : CARDINAL;
+                            chars  : ARRAY OF UNICHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniCharArr.ReplaceChars( chrArr, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Replaces <chars> with an equal number of characters stored at index <index>
+ * in <chrArr>.  Fails if index is equal or greater than the length of
+ * <chrArr>, or if the operation would exceed the capacity of <chrArr>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE ReplaceChars ( VAR chrArr : ARRAY OF UNICHAR;
+                         index  : CARDINAL;
+                         chars  : ARRAY OF UNICHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniCharArr.RemoveChars( chrArr, start, end )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes characters from start index <start> to end index <end> in <chrArr>.
+ * Fails if <start> or <end> is equal or greater than the length of <chrArr>,
+ * or if <start> is greater than <end>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE RemoveChars ( VAR chrArr : ARRAY OF UNICHAR;
+                            start,
+                            end    : CARDINAL );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniCharArr.Concat2( chrArr1, chrArr2, target )
+ * ---------------------------------------------------------------------------
+ *
+ * Concatenates character arrays <chrArr1> and <chrArr2> into <target>.
+ * Fails if the result would exceed the capacity of <target>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE Concat2 ( chrArr1,
+                    chrArr2 : ARRAY OF UNICHAR;
+                 VAR target : ARRAY OF UNICHAR );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  UniCharArr.Concat3( chrArr, start, end )
+ * ---------------------------------------------------------------------------
+ *
+ * Concatenates character arrays <chrArr1>, <chrArr2> and <chrArr3> into
+ * <target>.  Fails if the result would exceed the capacity of <target>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE Concat3 ( chrArr1,
+                    chrArr2,
+                    chrArr3 : ARRAY OF UNICHAR;
+                 VAR target : ARRAY OF UNICHAR );
+
+END UniCharArr.
 ```
 
 ## Strings
