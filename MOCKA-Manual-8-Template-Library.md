@@ -1225,15 +1225,21 @@ PROCEDURE newWithCapacity
   ( capacity : CARDINAL; VAR status : Status ) : <#StringType#>;
 
 (* ---------------------------------------------------------------------------
- * function:  <#ModuleIdent#>.capacity( string, status )
+ * function:  <#ModuleIdent#>.status( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the status of the last operation on string object <string>. *)
+
+PROCEDURE status ( VAR string : <#StringType#> ) : Status;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.capacity( string )
  * ---------------------------------------------------------------------------
  *
  * Returns the capacity of string <string>, returns zero if NIL is passed
- * in for <string>.
- *
- * The status of the operation is passed back in <status>. *)
+ * in for <string>. *)
 
-PROCEDURE capacity ( string : <#StringType#>; VAR status : Status ) : CARDINAL;
+PROCEDURE capacity ( string : <#StringType#> ) : CARDINAL;
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.Retain( string )
@@ -1262,216 +1268,177 @@ PROCEDURE Release ( VAR string : <#StringType#> );
 PROCEDURE isResizable ( string : <#StringType#> ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
- * function:  <#ModuleIdent#>.AssignChars( string, chars, status )
+ * function:  <#ModuleIdent#>.AssignChars( string, chars )
  * ---------------------------------------------------------------------------
  *
  * Stores character array <chars> in <string>, overwriting any characters that
  * may be stored in <string>. Fails if the operation would exceed the capacity
- * of <string> or if NIL is passed for <string>.
- *
- * The status of the operation is passed back in <status>. *)
+ * of <string> or if NIL is passed for <string>. *)
 
 PROCEDURE AssignChars
-  ( string : <#StringType#>; chars : ARRAY OF Value; VAR status : Status );
+  ( string : <#StringType#>; chars : ARRAY OF Value );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.CopyChars( string, buffer, status )
+ * procedure:  <#ModuleIdent#>.CopyChars( string, buffer )
  * ---------------------------------------------------------------------------
  *
  * Copies the character string stored in <string> into <buffer> followed by a
  * terminating NUL terminator.  Fails if NIL is passed in for <string> or if
  * the capacity of <buffer> is insufficient to hold all characters stored in
- * <string> and the NUL terminator.
- *
- * The status of the operation is passed back in <status>. *)
+ * <string> and the NUL terminator. *)
 
-PROCEDURE CopyChars ( string : <#StringType#>;
-                  VAR buffer : ARRAY OF Value;
-                  VAR status : Status );
+PROCEDURE CopyChars
+  ( string : <#StringType#>; VAR buffer : ARRAY OF Value );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.CopySlice( string, start, end, buffer, status )
+ * procedure:  <#ModuleIdent#>.CopySlice( string, start, end, buffer )
  * ---------------------------------------------------------------------------
  *
  * Copies slice [start..end] from <string> into <buffer> adding a trailing NUL
  * terminator.  Fails if NIL is passed in for <string>,  or if <start> is
  * greater than <end>, or if the capacity of <buffer> is insufficient to hold
- * the characters of the specified slice and the NUL terminator.
- *
- * The status of the operation is passed back in <status>. *)
+ * the characters of the specified slice and the NUL terminator. *)
 
 PROCEDURE CopySlice ( string : <#StringType#>;
                       start,
                       end    : CARDINAL;
-                  VAR buffer : ARRAY OF Value;
-                  VAR status : Status );
+                  VAR buffer : ARRAY OF Value );
 
 (* ---------------------------------------------------------------------------
- * function:  <#ModuleIdent#>.isEq( string1, string2, status )
+ * function:  <#ModuleIdent#>.isEq( string1, string2 )
  * ---------------------------------------------------------------------------
  *
- * Returns TRUE if the character arrays in <string1> and <string2> match. Fails
- * if NIL was passed for <string1> or <string2>.
- *
- * The status of the operation is passed back in <status>. *)
+ * Returns TRUE if the character arrays in <string1> and <string2> match.
+ * Fails if NIL was passed for <string1> or <string2>. *)
 
-PROCEDURE isEq ( string1, string2 : <#StringType#>; VAR status : Status ) : BOOLEAN;
+PROCEDURE isEq ( string1, string2 : <#StringType#> ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
- * function:  <#ModuleIdent#>.rank( string1, string2, status )
+ * function:  <#ModuleIdent#>.rank( string1, string2 )
  * ---------------------------------------------------------------------------
  *
  * Returns the rank of <string1> relative to <string2> after comparing their
  * respective character arrays using the prevailing collation order setting
- * in module Collation. Fails if NIL was passed for <string1> or <string2>.
- *
- * The status of the operation is passed back in <status>. *)
+ * in module Collation. Fails if NIL was passed for <string1> or <string2>. *)
 
-PROCEDURE rank ( string1, string2 : <#StringType#>; VAR status : Status ) : Ordering;
+PROCEDURE rank ( string1, string2 : <#StringType#> ) : Ordering;
 
 (* ---------------------------------------------------------------------------
- * function:  <#ModuleIdent#>.matches( string, chars, status )
+ * function:  <#ModuleIdent#>.matches( string, chars )
  * ---------------------------------------------------------------------------
  *
  * Returns TRUE if the character array in <string> matches <chars>.  Fails if
- * NIL was passed for <string>.
- *
- * The status of the operation is passed back in <status>. *)
+ * NIL was passed for <string>. *)
 
 PROCEDURE matches
-  ( string : <#StringType#>; chars : ARRAY OF Value; VAR status : Status ) : BOOLEAN;
+  ( string : <#StringType#>; chars : ARRAY OF Value ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.charAtIndex( string, index, status )
+ * procedure:  <#ModuleIdent#>.charAtIndex( string, index )
  * ---------------------------------------------------------------------------
  *
  * Returns the character stored at index <index> in <string>.  Fails if a NIL
  * value was passed in for <string>, if no character exists at <index>, or if
- * <index> is out of bounds.
- *
- * The status of the operation is passed back in <status>. *)
+ * <index> is out of bounds. *)
 
 PROCEDURE charAtIndex
-  ( string : <#StringType#>; index : CARDINAL; VAR status : Status ) : Value;
+  ( string : <#StringType#>; index : CARDINAL ) : Value;
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.StoreAtIndex( string, index, char, status )
+ * procedure:  <#ModuleIdent#>.StoreAtIndex( string, index, char )
  * ---------------------------------------------------------------------------
  *
  * Stores <char> at <index> in <string>.  Replaces any existing character at
  * <index>.  Fails if NIL is passed in for <string> or <index> is equal or
- * greater than the length of the stored string.
- *
- * The status of the operation is passed back in <status>. *)
+ * greater than the length of the stored string. *)
 
 PROCEDURE StoreAtIndex ( string : <#StringType#>;
                          index  : CARDINAL;
-                         char   : Value;
-                     VAR status : Status );
+                         char   : Value );
 
 (* ---------------------------------------------------------------------------
- * function:  <#ModuleIdent#>.length( string, status )
+ * function:  <#ModuleIdent#>.length( string )
  * ---------------------------------------------------------------------------
  *
  * Returns the length of the character string stored in <string>. Returns zero
- * if NIL is passed in for <string>.
- *
- * The status of the operation is passed in <status> *)
+ * if NIL is passed in for <string>. *)
 
-PROCEDURE length ( string : <#StringType#>; VAR status : Status ) : CARDINAL;
+PROCEDURE length ( string : <#StringType#> ) : CARDINAL;
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.AppendChars( string, chars, status )
+ * procedure:  <#ModuleIdent#>.AppendChars( string, chars )
  * ---------------------------------------------------------------------------
  *
  * Appends <chars> to <string>.  Fails if NIL is passed in for <string> or if
- * the operation would exceed the capacity of <string>.
- *
- * The status of the operation is passed back in <status>. *)
+ * the operation would exceed the capacity of <string>. *)
 
 PROCEDURE AppendChars ( string : <#StringType#>;
-                        chars  : ARRAY OF Value;
-                    VAR status : Status );
+                        chars  : ARRAY OF Value );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.InsertChars( string, index, chars, status )
+ * procedure:  <#ModuleIdent#>.InsertChars( string, index, chars )
  * ---------------------------------------------------------------------------
  *
  * Inserts <chars> at index <index> in <string>.  Fails if NIL is passed in
  * for <string>, if index is equal or greater than the length of <string>, or
- * if the operation would exceed the capacity of <string>.
- *
- * The status of the operation is passed back in <status>. *)
+ * if the operation would exceed the capacity of <string> *)
 
 PROCEDURE InsertChars ( string : <#StringType#>;
                         index  : CARDINAL;
-                        chars  : ARRAY OF Value;
-                    VAR status : Status );
+                        chars  : ARRAY OF Value );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.ReplaceChars( string, index, chars, status )
+ * procedure:  <#ModuleIdent#>.ReplaceChars( string, index, chars )
  * ---------------------------------------------------------------------------
  *
  * Replaces <chars> with an equal number of characters stored at index <index>
  * in <string>.  Fails if NIL is passed in for <string>, if index is equal or
  * greater than the length of <string>, or if the operation would exceed the
- * capacity of <string>.
- *
- * The status of the operation is passed back in <status>. *)
+ * capacity of <string>. *)
 
 PROCEDURE ReplaceChars ( string : <#StringType#>;
                          index  : CARDINAL;
-                         chars  : ARRAY OF Value;
-                     VAR status : Status );
+                         chars  : ARRAY OF Value );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.RemoveChars( string, start, end, status )
+ * procedure:  <#ModuleIdent#>.RemoveChars( string, start, end )
  * ---------------------------------------------------------------------------
  *
  * Removes characters from start index <start> to end index <end> in <string>.
  * Fails if NIL is passed in for <string>, if <start> or <end> is equal or
- * greater than the length of <string>, or if <start> is greater than <end>.
- *
- * The status of the operation is passed back in <status>. *)
+ * greater than the length of <string>, or if <start> is greater than <end>. *)
 
 PROCEDURE RemoveChars ( string : <#StringType#>;
                         start,
-                        end    : CARDINAL;
-                    VAR status : Status );
+                        end    : CARDINAL );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.withCharsDo( string, action, status )
+ * procedure:  <#ModuleIdent#>.withCharsDo( string, action )
  * ---------------------------------------------------------------------------
  *
  * Passes the internal character array of <string> and its current length to
  * handler <action> by value.  Fails if NIL is passed in for <string> or 
- * or <action>.
- *
- * The status of the operation is passed back in <status>. *)
+ * or <action>. *)
 
 TYPE CharArrayHandler =
   PROCEDURE ( (* storedArray *) ARRAY OF Value, (* currLen *) CARDINAL );
 
 PROCEDURE withCharsDo ( string : <#StringType#>;
-                        action : CharArrayHandler;
-                    VAR status : Status );
+                        action : CharArrayHandler );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.withMutableCharsDo( string, action, status )
+ * procedure:  <#ModuleIdent#>.withMutableCharsDo( string, action )
  * ---------------------------------------------------------------------------
  *
  * Passes the internal character array of <string> and its current length to
  * handler <action> by reference.  Fails if NIL is passed in for <string> or 
- * or <action>.
- *
- * The status of the operation is passed back in <status>. *)
+ * or <action>. *)
 
 TYPE MutableCharArrayHandler =
   PROCEDURE ( (* storedArray *) VAR ARRAY OF Value, (* currLen *) VAR CARDINAL );
 
 PROCEDURE withMutableCharsDo ( string : <#StringType#>;
-                               action : MutableCharArrayHandler;
-                           VAR status : Status );
+                               action : MutableCharArrayHandler );
 
 END <#ModuleIdent#>.
 ```
