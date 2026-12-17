@@ -2349,16 +2349,22 @@ TYPE Status =
     BufferTooSmall,
     AllocationFailed );
 
-(* Locate and parse <progName> translations for the current user locale. *)
+(* Locate and parse <progName> translations for the current user locale *)
 PROCEDURE ReadTranslations ( progName : ARRAY OF CHAR; VAR status : Status );
 
-(* Return localized string for <key>, or a string containing <key> if unmapped. *)
+(* Return localised string for <key>, or a string containing <key> if unmapped *)
 PROCEDURE forKey ( key : ARRAY OF CHAR ) : UniStringT;
 
-(* Copy localized string for <key> into <chrArr> with UCHR(0) terminator. *)
+(* Copy localised string for <key> into <chrArr> with terminating (UCHR(0)) *)
 PROCEDURE GetUniCharArray ( key : ARRAY OF CHAR;
                             VAR chrArr : ARRAY OF UNICHAR;
                             VAR status : Status );
+
+(* Format localised message for <key> substituting %1 to %9 from <args> *)
+PROCEDURE FormatMessage ( key    : ARRAY OF CHAR;
+                          args   : ARRAY OF UniStringT;
+                      VAR result : ARRAY OF UNICHAR;
+                      VAR status : Status );
 
 END LocalizedString.
 ```
