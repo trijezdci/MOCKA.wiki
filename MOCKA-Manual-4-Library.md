@@ -44,6 +44,7 @@
 - [RealConv](#realconv)
 
 ### Miscellaneous
+- [Dict](#dict)
 - [Exceptions](#exceptions)
 - [Hash](#hash)
 - [LongHash](#longhash)
@@ -2367,6 +2368,89 @@ PROCEDURE FormatMessage ( key    : ARRAY OF CHAR;
                       VAR status : Status );
 
 END LocalizedString.
+```
+
+## Dict
+
+```modula-2
+DEFINITION MODULE Dict;
+
+(* Property Dictionary *)
+
+FROM SYSTEM IMPORT BYTE;
+FROM UniString IMPORT UniStringT;
+
+TYPE Status =
+  ( Success,
+    FileNotFound,
+    SyntaxError,
+    TypeMismatch,
+    KeyNotFound,
+    IndexOutOfBounds,
+    InvalidHandler,
+    IOError,
+    AllocationFailed );
+
+TYPE NodeKind =
+  ( DictNode,
+    ArrayNode,
+    StringNode,
+    BoolNode,
+    IntNode,
+    RealNode,
+    DataNode );
+
+TYPE Node; (* OPAQUE *)
+
+(* Lifecycle & Reference Counting *)
+
+PROCEDURE new ( VAR status : Status ) : Node;
+PROCEDURE Retain ( VAR node : Node );
+PROCEDURE Release ( VAR node : Node );
+
+(* Introspection *)
+
+PROCEDURE kind ( node : Node ) : NodeKind;
+PROCEDURE count ( node : Node ) : CARDINAL;
+
+(* Dictionary Operations *)
+
+PROCEDURE valueForKey
+  ( dict : Node; key : ARRAY OF CHAR; VAR status : Status ) : Node;
+PROCEDURE SetValueForKey
+  ( dict : Node; key : ARRAY OF CHAR; val : Node; VAR status : Status );
+PROCEDURE RemoveValueForKey
+  ( dict : Node; key : ARRAY OF CHAR; VAR status : Status );
+
+(* Array Operations *)
+
+PROCEDURE newArray ( VAR status : Status ) : Node;
+PROCEDURE elementAtIndex
+  ( array : Node; index : CARDINAL; VAR status : Status ) : Node;
+PROCEDURE AppendElement ( array : Node; elem : Node; VAR status : Status );
+PROCEDURE RemoveElementAtIndex
+  ( array : Node; index : CARDINAL; VAR status : Status );
+
+(* Other Node Constructors *)
+
+PROCEDURE newString ( str : UniStringT; VAR status : Status ) : Node;
+PROCEDURE newBool ( val : BOOLEAN; VAR status : Status ) : Node;
+PROCEDURE newInt ( val : LONGINT; VAR status : Status ) : Node;
+PROCEDURE newReal ( val : LONGREAL; VAR status : Status ) : Node;
+PROCEDURE newData
+  ( buf : ARRAY OF BYTE; len : CARDINAL; VAR status : Status ) : Node;
+
+(* Scalar Getters *)
+
+PROCEDURE boolValue ( node : Node; VAR status : Status ) : BOOLEAN;
+PROCEDURE intValue ( node : Node; VAR status : Status ) : LONGINT;
+PROCEDURE realValue ( node : Node; VAR status : Status ) : LONGREAL;
+PROCEDURE stringValue ( node : Node; VAR status : Status ) : UniStringT;
+PROCEDURE GetData
+ ( node : Node;
+   VAR buf : ARRAY OF BYTE; VAR len : CARDINAL; VAR status : Status );
+
+END Dict.
 ```
 
 ## Exceptions
