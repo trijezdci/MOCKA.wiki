@@ -1241,16 +1241,16 @@ PROCEDURE capacity ( string : <#StringType#>; VAR status : Status ) : CARDINAL;
  *
  * Increments the reference count of string object <string>. *)
 
-PROCEDURE Retain ( VAR string : <#StringTypeIdent#> );
+PROCEDURE Retain ( VAR string : <#StringType#> );
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.Release( string )
  * ---------------------------------------------------------------------------
  *
- * Decementts the reference count of string object <string>.  Deallocates the
- * object and passed back NIL if its reference count has reached zero. *)
+ * Decements the reference count of string object <string>.  Deallocates the
+ * object and passes back NIL if its reference count has reached zero. *)
 
-PROCEDURE Release ( VAR string : <#StringTypeIdent#> );
+PROCEDURE Release ( VAR string : <#StringType#> );
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.isResizable( string )
@@ -1286,6 +1286,27 @@ PROCEDURE AssignChars
  * The status of the operation is passed back in <status>. *)
 
 PROCEDURE CopyChars ( string : <#StringType#>;
+                  VAR buffer : ARRAY OF Value;
+                  VAR status : Status );
+
+(* Copies slice [start..end] from <str> into <buf> with a trailing NUL. *)
+PROCEDURE CopySlice ( str : <#StringType#>; start, end : CARDINAL;
+                      VAR buf : ARRAY OF Value; VAR res : Status );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.CopySlice( string, start, end, buffer, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies slice [start..end] from <string> into <buffer> adding a trailing NUL
+ * terminator.  Fails if NIL is passed in for <string>,  or if <start> is
+ * greater than <end>, or if the capacity of <buffer> is insufficient to hold
+ * the characters of the specified slice and the NUL terminator.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE CopySlice ( string : <#StringType#>;
+                      start,
+                      end    : CARDINAL;
                   VAR buffer : ARRAY OF Value;
                   VAR status : Status );
 
@@ -1413,7 +1434,7 @@ PROCEDURE ReplaceChars ( string : <#StringType#>;
  *
  * Removes characters from start index <start> to end index <end> in <string>.
  * Fails if NIL is passed in for <string>, if <start> or <end> is equal or
- * greater than the length of <string>, or if <end> is greater than <start>.
+ * greater than the length of <string>, or if <start> is greater than <end>.
  *
  * The status of the operation is passed back in <status>. *)
 
@@ -1456,14 +1477,6 @@ PROCEDURE withMutableCharsDo ( string : <#StringType#>;
                                action : MutableCharArrayHandler;
                            VAR status : Status );
 
-(* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.Dispose( string )
- * ---------------------------------------------------------------------------
- *
- * Disposes of string object <string> and passes NIL in <string>. *)
-
-PROCEDURE Dispose ( VAR string : <#StringType#> );
-
 END <#ModuleIdent#>.
 ```
 
@@ -1499,7 +1512,7 @@ TYPE CompareProc = PROCEDURE ( Element, Element ) : Ordering;
  *
  * Sorts <array> in-place according to <order>. *)
 
-PROCEDURE Sort ( VAR array : ARRAY OF Element; order : Order );
+PROCEDURE Sort ( VAR array : ARRAY OF Element; order : SortOrder );
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.SortWith( array, compare, order )
@@ -1509,7 +1522,7 @@ PROCEDURE Sort ( VAR array : ARRAY OF Element; order : Order );
  * to <order>. *)
 
 PROCEDURE SortWith
-  ( VAR array : ARRAY OF Element; compare : CompareProc; order : Order );
+  ( VAR array : ARRAY OF Element; compare : CompareProc; order : SortOrder );
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.isSorted( array, order )
@@ -1518,7 +1531,7 @@ PROCEDURE SortWith
  * Returns TRUE if <array> is sorted according to <order>, FALSE otherwise. *)
 
 PROCEDURE isSorted
-  ( VAR (* CONST *) array : ARRAY OF Element; order : SetOrder ) : BOOLEAN;
+  ( VAR (* CONST *) array : ARRAY OF Element; order : SortOrder ) : BOOLEAN;
 
 END <#ModuleIdent#>.
 ```
