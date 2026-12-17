@@ -90,7 +90,7 @@ TYPE Mode =
     CaseInsensitive,   (* Case folded code point order *)
     Natural *)         (* printer's order, digit sequences ranked as a group *)
 
-CONST Default = Period;
+CONST Default = ByCodepoint;
 
 PROCEDURE mode ( ) : Mode;
 PROCEDURE SetMode ( mode : Mode );
