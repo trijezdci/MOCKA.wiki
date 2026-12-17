@@ -36,7 +36,7 @@
 - [String](#string)
 - [UniString](#unistring)
 
-## Number/String Conversion
+### Number/String Conversion
 
 - [NumConv](#numconv)
 - [RealConv](#realconv)
