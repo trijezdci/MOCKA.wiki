@@ -3,6 +3,7 @@
 ## Base Library
 
 - [Collections](#collections)
+- [Collation](#collation)
 
 ## Templates
 
@@ -72,6 +73,29 @@ TYPE
     Ordering = ( Precedes, Equals, Succeeds );
 
 END Collections.
+```
+
+## Collation
+
+```modula-2
+DEFINITION MODULE Collation;
+
+(* Collation mode management *)
+
+TYPE Mode =
+  ( ByCodepoint,       (* ASCII and Unicode code point order *)
+    Lexicographical ); (* printer's order: 0-9, A, a, B, b, ... *)
+
+(*  For later addition:
+    CaseInsensitive,   (* Case folded code point order *)
+    Natural *)         (* printer's order, digit sequences ranked as a group *)
+
+CONST Default = Period;
+
+PROCEDURE mode ( ) : Mode;
+PROCEDURE SetMode ( mode : Mode );
+
+END Collation.
 ```
 
 ## AAT
