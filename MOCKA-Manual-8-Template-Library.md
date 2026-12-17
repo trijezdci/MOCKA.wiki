@@ -15,6 +15,8 @@
 - [PQ](#pq)
 - [Patricia](#patricia)
 - [Splay](#splay)
+
+- [CharArrays](#chararrays)
 - [Strings](#strings)
 
 - [Sort](#sort)
@@ -1160,9 +1162,184 @@ PROCEDURE Dispose ( VAR tree : <#TreeType#> );
 END <#ModuleIdent#>.
 ```
 
+## CharArrays
+
+```modula-2
+/* Use CHAR or UNICHAR for ValueType */
+DEFINITION MODULE <#ModuleIdent#>;
+
+(* Character Array String Handling *)
+
+FROM Collections IMPORT Status, Ordering;
+
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.lastStatus()
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the status of the last operation within <#ModuleIdent#>. *)
+
+PROCEDURE lastStatus () : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.CopyChars( chrArr, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies character array <chrArr> into <buffer> and adds a NUL terminator.
+ * Fails if the capacity of <buffer> is insufficient to hold all characters of
+ * <chrArr> and the NUL terminator.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE CopyChars ( chrArr : ARRAY OF <#ValueType#>;
+                  VAR buffer : ARRAY OF <#ValueType#> );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.CopySlice( chrArr, start, end, buffer )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies slice [start..end] from <chrArr> into <buffer> adding a trailing NUL
+ * terminator.  Fails if <start> is greater than <end>, or if the capacity of
+ * <buffer> is insufficient to hold the slice and the NUL terminator.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE CopySlice ( string : ARRAY OF <#ValueType#>;
+                      start,
+                      end    : CARDINAL;
+                  VAR buffer : ARRAY OF <#ValueType#> );
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.isEq( chrArr1, chrArr2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the character arrays <chrArr1> and <chrArr2> match>. *)
+
+PROCEDURE isEq ( chrArr1, chrArr2 : ARRAY OF <#ValueType#> ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.rank( chrArr1, chrArr2 )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the rank of <chrArr1> relative to <chrArr2> after comparing them
+ * using the prevailing collation order setting in module Collation. *)
+
+PROCEDURE rank ( chrArr1, chrArr2 : ARRAY OF <#ValueType#> ) : Ordering;
+
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.length( chrArr )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the length of the character string <chrArr>. *)
+
+PROCEDURE length ( chrArr : ARRAY OF <#ValueType#> ) : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.TrimWhitespace( chrArr )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes leading and trailing whitespae from <chrArr>. *)
+
+PROCEDURE TrimWhitespace ( chrArr : ARRAY OF <#ValueType#> );
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.CollapseWhitespace( chrArr )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes leading, trailing whitespace from <chrArr> and collapses sequences
+ * of consecutive whitespace into a single whitespace within <chrArr>. *)
+
+PROCEDURE CollapseWhitespace ( chrArr : ARRAY OF <#ValueType#> );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.AppendChars( chrArr, chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Appends <chars> to <chrArr>.  Fails if the operation would exceed the
+ * capacity of <chrArr>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE AppendChars ( VAR chrArr : ARRAY OF <#ValueType#>;
+                            chars  : ARRAY OF <#ValueType#> );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.InsertChars( chrArr, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Inserts <chars> at index <index> in <chrArr>.  Fails if index is equal or
+ * greater than the length of <chrArr>, or if the operation would exceed the
+ * capacity of <chrArr>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE InsertChars ( VAR chrArr : ARRAY OF <#ValueType#>;
+                            index  : CARDINAL;
+                            chars  : ARRAY OF Value );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.ReplaceChars( chrArr, index, chars )
+ * ---------------------------------------------------------------------------
+ *
+ * Replaces <chars> with an equal number of characters stored at index <index>
+ * in <chrArr>.  Fails if index is equal or greater than the length of
+ * <chrArr>, or if the operation would exceed the capacity of <chrArr>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE ReplaceChars ( VAR chrArr : ARRAY OF <#ValueType#>;
+                         index  : CARDINAL;
+                         chars  : ARRAY OF <#ValueType#> );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.RemoveChars( chrArr, start, end )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes characters from start index <start> to end index <end> in <chrArr>.
+ * Fails if <start> or <end> is equal or greater than the length of <chrArr>,
+ * or if <start> is greater than <end>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE RemoveChars ( VAR chrArr : ARRAY OF <#ValueType#>;
+                            start,
+                            end    : CARDINAL );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.Concat2( chrArr1, chrArr2, target )
+ * ---------------------------------------------------------------------------
+ *
+ * Concatenates character arrays <chrArr1> and <chrArr2> into <target>.
+ * Fails if the result would exceed the capacity of <target>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE Concat2 ( chrArr1,
+                    chrArr2 : ARRAY OF <#ValueType#>;
+                 VAR target : ARRAY OF <#ValueType#> );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.Concat2( chrArr, start, end )
+ * ---------------------------------------------------------------------------
+ *
+ * Concatenates character arrays <chrArr1>, <chrArr2> and <chrArr3> into
+ * <target>.  Fails if the result would exceed the capacity of <target>.
+ *
+ * A subsequent call to lastStatus() returns the status of the operation. *)
+
+PROCEDURE Concat3 ( chrArr1,
+                    chrArr2,
+                    chrArr3 : ARRAY OF <#ValueType#>;
+                 VAR target : ARRAY OF <#ValueType#> );
+
+END <#ModuleIdent#>.
+```
+
 ## Strings
 
 ```modula-2
+/* Use CHAR of UNICHAR for ValueType */
 DEFINITION MODULE <#ModuleIdent#>;
 
 (* Dynamic Strings *)
@@ -1175,13 +1352,6 @@ FROM Collections IMPORT Status, Ordering;
 
 CONST
   InvalidString = InvalidCollection;
-
-(* ---------------------------------------------------------------------------
- * Value type
- * ------------------------------------------------------------------------ *)
-
-TYPE
-  Value = <#ValueType#>; /* CHAR or UNICHAR */
 
 (* ---------------------------------------------------------------------------
  * Opaque handle type:  <#ModuleIdent#>.<#StringType#>
@@ -1288,7 +1458,7 @@ PROCEDURE AssignChars
  * <string> and the NUL terminator. *)
 
 PROCEDURE CopyChars
-  ( string : <#StringType#>; VAR buffer : ARRAY OF Value );
+  ( string : <#StringType#>; VAR buffer : ARRAY OF <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.CopySlice( string, start, end, buffer )
@@ -1302,7 +1472,7 @@ PROCEDURE CopyChars
 PROCEDURE CopySlice ( string : <#StringType#>;
                       start,
                       end    : CARDINAL;
-                  VAR buffer : ARRAY OF Value );
+                  VAR buffer : ARRAY OF <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.isEq( string1, string2 )
@@ -1331,7 +1501,7 @@ PROCEDURE rank ( string1, string2 : <#StringType#> ) : Ordering;
  * NIL was passed for <string>. *)
 
 PROCEDURE matches
-  ( string : <#StringType#>; chars : ARRAY OF Value ) : BOOLEAN;
+  ( string : <#StringType#>; chars : ARRAY OF <#ValueType#> ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.charAtIndex( string, index )
@@ -1354,7 +1524,7 @@ PROCEDURE charAtIndex
 
 PROCEDURE StoreAtIndex ( string : <#StringType#>;
                          index  : CARDINAL;
-                         char   : Value );
+                         char   : <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.length( string )
@@ -1373,7 +1543,7 @@ PROCEDURE length ( string : <#StringType#> ) : CARDINAL;
  * the operation would exceed the capacity of <string>. *)
 
 PROCEDURE AppendChars ( string : <#StringType#>;
-                        chars  : ARRAY OF Value );
+                        chars  : ARRAY OF <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.InsertChars( string, index, chars )
@@ -1385,7 +1555,7 @@ PROCEDURE AppendChars ( string : <#StringType#>;
 
 PROCEDURE InsertChars ( string : <#StringType#>;
                         index  : CARDINAL;
-                        chars  : ARRAY OF Value );
+                        chars  : ARRAY OF <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.ReplaceChars( string, index, chars )
@@ -1398,7 +1568,7 @@ PROCEDURE InsertChars ( string : <#StringType#>;
 
 PROCEDURE ReplaceChars ( string : <#StringType#>;
                          index  : CARDINAL;
-                         chars  : ARRAY OF Value );
+                         chars  : ARRAY OF <#ValueType#> );
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.RemoveChars( string, start, end )
@@ -1421,7 +1591,7 @@ PROCEDURE RemoveChars ( string : <#StringType#>;
  * or <action>. *)
 
 TYPE CharArrayHandler =
-  PROCEDURE ( (* storedArray *) ARRAY OF Value, (* currLen *) CARDINAL );
+  PROCEDURE ( (* storedArray *) ARRAY OF <#ValueType#>, (* currLen *) CARDINAL );
 
 PROCEDURE withCharsDo ( string : <#StringType#>;
                         action : CharArrayHandler );
@@ -1435,7 +1605,7 @@ PROCEDURE withCharsDo ( string : <#StringType#>;
  * or <action>. *)
 
 TYPE MutableCharArrayHandler =
-  PROCEDURE ( (* storedArray *) VAR ARRAY OF Value, (* currLen *) VAR CARDINAL );
+  PROCEDURE ( (* storedArray *) VAR ARRAY OF <#ValueType#>, (* currLen *) VAR CARDINAL );
 
 PROCEDURE withMutableCharsDo ( string : <#StringType#>;
                                action : MutableCharArrayHandler );
