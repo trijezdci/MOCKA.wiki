@@ -1583,7 +1583,7 @@ PROCEDURE RemoveChars ( string : <#StringType#>;
                         end    : CARDINAL );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.withCharsDo( string, action )
+ * procedure:  <#ModuleIdent#>.WithCharsDo( string, action )
  * ---------------------------------------------------------------------------
  *
  * Passes the internal character array of <string> and its current length to
@@ -1593,11 +1593,11 @@ PROCEDURE RemoveChars ( string : <#StringType#>;
 TYPE CharArrayHandler =
   PROCEDURE ( (* storedArray *) ARRAY OF <#ValueType#>, (* currLen *) CARDINAL );
 
-PROCEDURE withCharsDo ( string : <#StringType#>;
+PROCEDURE WithCharsDo ( string : <#StringType#>;
                         action : CharArrayHandler );
 
 (* ---------------------------------------------------------------------------
- * procedure:  <#ModuleIdent#>.withMutableCharsDo( string, action )
+ * procedure:  <#ModuleIdent#>.WithMutableCharsDo( string, action )
  * ---------------------------------------------------------------------------
  *
  * Passes the internal character array of <string> and its current length to
@@ -1607,7 +1607,7 @@ PROCEDURE withCharsDo ( string : <#StringType#>;
 TYPE MutableCharArrayHandler =
   PROCEDURE ( (* storedArray *) VAR ARRAY OF <#ValueType#>, (* currLen *) VAR CARDINAL );
 
-PROCEDURE withMutableCharsDo ( string : <#StringType#>;
+PROCEDURE WithMutableCharsDo ( string : <#StringType#>;
                                action : MutableCharArrayHandler );
 
 END <#ModuleIdent#>.
