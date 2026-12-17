@@ -1173,8 +1173,8 @@ PROCEDURE new ( VAR status : Status ) : <#StringType#>;
  *
  * The status of the operation is passed back in <status>. *)
 
-PROCEDURE newWithArr
-  ( chars : ARRAY OF ValueType; VAR status : Status ) : <#StringType#>;
+PROCEDURE newWithChars
+  ( chars : ARRAY OF Value; VAR status : Status ) : <#StringType#>;
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.newWithCapacity( capacity, status )
@@ -1254,7 +1254,7 @@ PROCEDURE matches ( string : <#StringType#>; chars : ARRAY OF Value ) : BOOLEAN;
  * The status of the operation is passed back in <status>. *)
 
 PROCEDURE charAtIndex
-  ( string : <#StringType#>; index : CARDINAL; VAR status : Status );
+  ( string : <#StringType#>; index : CARDINAL; VAR status : Status ) : Value;
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.StoreAtIndex( string, index, char, status )
@@ -1266,7 +1266,7 @@ PROCEDURE charAtIndex
  *
  * The status of the operation is passed back in <status>. *)
 
-PROCEDURE StoreAtIndex ( string : <#TreeType#>;
+PROCEDURE StoreAtIndex ( string : <#StringType#>;
                          index  : CARDINAL;
                          char   : Value;
                      VAR status : Status );
