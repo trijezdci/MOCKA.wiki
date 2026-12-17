@@ -1486,7 +1486,7 @@ PROCEDURE SortWith
  * Returns TRUE if <array> is sorted according to <order>, FALSE otherwise. *)
 
 PROCEDURE isSorted
-  ( VAR (* CONST *) array : ARRAY OF Element; order : Order ) : BOOLEAN;
+  ( VAR (* CONST *) array : ARRAY OF Element; order : SetOrder ) : BOOLEAN;
 
 END <#ModuleIdent#>.
 ```
