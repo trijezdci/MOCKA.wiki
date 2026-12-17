@@ -1400,7 +1400,7 @@ PROCEDURE newWithCapacity
  *
  * Returns the status of the last operation on string object <string>. *)
 
-PROCEDURE status ( VAR string : <#StringType#> ) : Status;
+PROCEDURE status ( string : <#StringType#> ) : Status;
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.capacity( string )
@@ -1423,7 +1423,7 @@ PROCEDURE Retain ( VAR string : <#StringType#> );
  * function:  <#ModuleIdent#>.Release( string )
  * ---------------------------------------------------------------------------
  *
- * Decements the reference count of string object <string>.  Deallocates the
+ * Decrements the reference count of string object <string>.  Deallocates the
  * object and passes back NIL if its reference count has reached zero. *)
 
 PROCEDURE Release ( VAR string : <#StringType#> );
