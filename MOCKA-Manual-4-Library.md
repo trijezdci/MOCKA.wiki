@@ -1736,58 +1736,6 @@ PROCEDURE Concat3 ( chrArr1,
 END UniCharArr.
 ```
 
-## Strings
-
-```modula-2
-DEFINITION MODULE Strings;
-
-   TYPE String = ARRAY [0..255] OF CHAR;
-
-   PROCEDURE EmptyString (VAR str: ARRAY OF CHAR);
-      (* str := "" *)
-
-   PROCEDURE Assign (VAR dst, src: ARRAY OF CHAR);
-      (* assign string 'src' to string 'dst'. 'src' must be terminated by 0C *)
-
-   PROCEDURE Append (VAR dest, suffix: ARRAY OF CHAR);
-      (* append 'suffix' to 'dest', only significant characters. *)
-
-   PROCEDURE StrEq (VAR x, y: ARRAY OF CHAR): BOOLEAN;
-      (* x = y , only significant characters. *)
-
-   PROCEDURE Length (VAR str : ARRAY OF CHAR) : CARDINAL;
-      (* returns the number of significant characters. *)
-
-   PROCEDURE Insert
-      (substr: ARRAY OF CHAR; VAR str: ARRAY OF CHAR; inx: CARDINAL);
-      (* Inserts 'substr' into 'str', starting at str[inx] *)
-
-   PROCEDURE Delete (VAR str: ARRAY OF CHAR; inx, len: CARDINAL);
-      (* Deletes 'len' characters from 'str', starting at str[inx] *)
-
-   PROCEDURE pos (substr: ARRAY OF CHAR; str: ARRAY OF CHAR): CARDINAL;
-      (* Returns the index of the first occurrence of 'substr' in 'str' or *)
-      (* HIGH (str) + 1 if 'substr' not found. *)
-
-   PROCEDURE Copy
-      (str: ARRAY OF CHAR; inx, len: CARDINAL; VAR result: ARRAY OF CHAR);
-      (* Copies 'len' characters from 'str' into 'result', *)
-      (* starting at str[inx] *)
-
-   PROCEDURE Concat
-      (s1, s2: ARRAY OF CHAR; VAR result: ARRAY OF CHAR);
-      (* Returns in 'result' the concatenation of 's1' and 's2' *)
-
-   PROCEDURE compare (s1, s2: ARRAY OF CHAR): INTEGER;
-      (* Compares 's1' with 's2' and returns -1 if s1 < s2, 0 if s1 = s2, *)
-      (* or 1 if s1 > s2 *)
-
-   PROCEDURE CAPS (VAR str: ARRAY OF CHAR);
-      (* CAP for the entire 'str' *)
-
-END Strings.
-```
-
 ## Exceptions
 
 ```modula-2
@@ -2018,6 +1966,61 @@ PROCEDURE Tk_MainLoop ();
 
 END TclTk.
 ```
+
+# Legacy API
+
+## Strings
+
+```modula-2
+DEFINITION MODULE Strings;
+
+   TYPE String = ARRAY [0..255] OF CHAR;
+
+   PROCEDURE EmptyString (VAR str: ARRAY OF CHAR);
+      (* str := "" *)
+
+   PROCEDURE Assign (VAR dst, src: ARRAY OF CHAR);
+      (* assign string 'src' to string 'dst'. 'src' must be terminated by 0C *)
+
+   PROCEDURE Append (VAR dest, suffix: ARRAY OF CHAR);
+      (* append 'suffix' to 'dest', only significant characters. *)
+
+   PROCEDURE StrEq (VAR x, y: ARRAY OF CHAR): BOOLEAN;
+      (* x = y , only significant characters. *)
+
+   PROCEDURE Length (VAR str : ARRAY OF CHAR) : CARDINAL;
+      (* returns the number of significant characters. *)
+
+   PROCEDURE Insert
+      (substr: ARRAY OF CHAR; VAR str: ARRAY OF CHAR; inx: CARDINAL);
+      (* Inserts 'substr' into 'str', starting at str[inx] *)
+
+   PROCEDURE Delete (VAR str: ARRAY OF CHAR; inx, len: CARDINAL);
+      (* Deletes 'len' characters from 'str', starting at str[inx] *)
+
+   PROCEDURE pos (substr: ARRAY OF CHAR; str: ARRAY OF CHAR): CARDINAL;
+      (* Returns the index of the first occurrence of 'substr' in 'str' or *)
+      (* HIGH (str) + 1 if 'substr' not found. *)
+
+   PROCEDURE Copy
+      (str: ARRAY OF CHAR; inx, len: CARDINAL; VAR result: ARRAY OF CHAR);
+      (* Copies 'len' characters from 'str' into 'result', *)
+      (* starting at str[inx] *)
+
+   PROCEDURE Concat
+      (s1, s2: ARRAY OF CHAR; VAR result: ARRAY OF CHAR);
+      (* Returns in 'result' the concatenation of 's1' and 's2' *)
+
+   PROCEDURE compare (s1, s2: ARRAY OF CHAR): INTEGER;
+      (* Compares 's1' with 's2' and returns -1 if s1 < s2, 0 if s1 = s2, *)
+      (* or 1 if s1 > s2 *)
+
+   PROCEDURE CAPS (VAR str: ARRAY OF CHAR);
+      (* CAP for the entire 'str' *)
+
+END Strings.
+```
+
 ---
 
 [« Chapter 3 : Implementation](/trijezdci/MOCKA/wiki/MOCKA-Manual-3-Implementation) | [Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 5 : Utilities »](/trijezdci/MOCKA/wiki/MOCKA-Manual-5-Utilities)
