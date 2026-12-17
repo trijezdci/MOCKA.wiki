@@ -9,6 +9,7 @@
 - [Curses](#curses)
 - [ErrNumbers](#errnumbers)
 - [FileSystem](#filesystem)
+- [OSEnv](#osenv)
 - [Process](#process)
 - [Signals](#signals)
 - [Sockets](#sockets)
@@ -327,6 +328,45 @@ PROCEDURE CreateDir ( path : ARRAY OF CHAR; VAR s : Status );
 PROCEDURE RemoveDir ( path : ARRAY OF CHAR; VAR s : Status );
 
 END FileSystem.
+```
+
+## OSEnv
+
+```modula-2
+DEFINITION MODULE OSEnv;
+
+(* Host OS Environment & User Locale *)
+
+CONST
+  MaxOSNameLength    = 65;   (* POSIX.1-2001 utsname.sysname *)
+  MaxPathnameLength  = 1024;
+  CountryCodeLength  = 2;    (* ISO 3166-1 alpha-2 *)
+  LanguageCodeLength = 2;    (* ISO 639-1 *)
+
+TYPE Status =
+  ( Success,
+    BufferTooSmall,
+    InvalidValue,
+    NotFound,
+    Failure );
+
+  CountryCode  = ARRAY [0 .. CountryCodeLength] OF CHAR;
+  LanguageCode = ARRAY [0 .. LanguageCodeLength] OF CHAR;
+
+  Locale = RECORD
+    language : LanguageCode; (* e.g. "de", "en", "ja"; "" if C/POSIX *)
+    country  : CountryCode;  (* e.g. "CH", "US", "JP"; "" if C/POSIX *)
+  END; (* Locale *)
+
+(* Host OS & working directory *)
+PROCEDURE GetOSName ( VAR uname : ARRAY OF CHAR; VAR status : Status );
+PROCEDURE GetCWD ( VAR cwd : ARRAY OF CHAR; VAR status : Status );
+
+(* User locale inspection & process environment export *)
+PROCEDURE GetLocale ( VAR locale : Locale; VAR status : Status );
+PROCEDURE SetLocale ( locale : Locale; VAR status : Status );
+
+END OSEnv.
 ```
 
 ## Process
