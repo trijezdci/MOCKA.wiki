@@ -1236,6 +1236,23 @@ PROCEDURE newWithCapacity
 PROCEDURE capacity ( string : <#StringType#>; VAR status : Status ) : CARDINAL;
 
 (* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.Retain( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Increments the reference count of string object <string>. *)
+
+PROCEDURE Retain ( VAR string : <#StringTypeIdent#> );
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.Release( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Decementts the reference count of string object <string>.  Deallocates the
+ * object and passed back NIL if its reference count has reached zero. *)
+
+PROCEDURE Release ( VAR string : <#StringTypeIdent#> );
+
+(* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.isResizable( string )
  * ---------------------------------------------------------------------------
  *
@@ -1256,6 +1273,21 @@ PROCEDURE isResizable ( string : <#StringType#> ) : BOOLEAN;
 
 PROCEDURE AssignChars
   ( string : <#StringType#>; chars : ARRAY OF Value; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.CopyChars( string, buffer, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Copies the character string stored in <string> into <buffer> followed by a
+ * terminating NUL terminator.  Fails if NIL is passed in for <string> or if
+ * the capacity of <buffer> is insufficient to hold all characters stored in
+ * <string> and the NUL terminator.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE CopyChars ( string : <#StringType#>;
+                  VAR buffer : ARRAY OF Value;
+                  VAR status : Status );
 
 (* ---------------------------------------------------------------------------
  * function:  <#ModuleIdent#>.isEq( string1, string2, status )
