@@ -15,6 +15,7 @@
 - [Patricia](#patricia)
 - [Splay](#splay)
 - [Sort](#sort)
+- [Strings](#strings)
 
 ---
 
@@ -1118,6 +1119,235 @@ PROCEDURE isResizable ( tree : <#TreeType#> ) : BOOLEAN;
  * Disposes of tree object <tree> and passes NIL in <tree>. *)
 
 PROCEDURE Dispose ( VAR tree : <#TreeType#> );
+
+END <#ModuleIdent#>.
+```
+
+## Strings
+
+```modula-2
+DEFINITION MODULE <#ModuleIdent#>;
+
+(* Dynamic Strings *)
+
+FROM Collections IMPORT Status;
+
+(* ---------------------------------------------------------------------------
+ * Synonyms for status codes
+ * ------------------------------------------------------------------------ *)
+
+CONST
+  InvalidString = InvalidCollection;
+
+(* ---------------------------------------------------------------------------
+ * Value type
+ * ------------------------------------------------------------------------ *)
+
+TYPE
+  Value = <#ValueType#>; /* CHAR or UNICHAR */
+
+(* ---------------------------------------------------------------------------
+ * Opaque handle type:  <#ModuleIdent#>.<#StringType#>
+ * ------------------------------------------------------------------------ *)
+
+TYPE <#StringType#>; (* OPAQUE *) /* String or UniString */
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.new( status )
+ * ---------------------------------------------------------------------------
+ *
+ * Creates and returns a new string object. Returns NIL if the string object
+ * could not be created.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE new ( VAR status : Status ) : <#StringType#>;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.newWithChars( chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Creates and returns a new string object, initialised with <chars>. Returns
+ * NIL if the string object could not be created.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE newWithArr
+  ( chars : ARRAY OF ValueType; VAR status : Status ) : <#StringType#>;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.newWithCapacity( capacity, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Creates and returns a new string object with the given storage capacity.
+ * Returns NIL if the string object could not be created.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE newWithCapacity
+  ( capacity : CARDINAL; VAR status : Status ) : <#StringType#>;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.capacity( string, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the capacity of string <string>, returns zero if NIL is passed
+ * in for <tree>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE capacity ( string : <#StringType#>; VAR status : Status ) : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.isResizable( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the capacity of <string> can change after <string> has been
+ * instantiated, returns FALSE otherwise. *)
+
+PROCEDURE isResizable ( string : <#StringType#> ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.AssignChars( string, arr, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Stores character array <chars> in <string>, overwriting any characters that
+ * may be stored in <string>. Fails if the operation would exceed the capacity
+ * of <string> or if NIL is passed for <string>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE AssignChars
+  ( string : <#StringType#>; chars : ARRAY OF Value; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.isEq( string1, string2, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the character arrays in <string1> and <string2> match. Fails
+ * if NIL was passed for <string1> or <string2>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE isEq ( string1, string2 : <#StringType#> ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.isMatch( string1, chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns TRUE if the character array in <string> matches <chars>.  Fails if
+ * NIL was passed for <string>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE matches ( string : <#StringType#>; chars : ARRAY OF Value ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.charAtIndex( string, index, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the character stored at index <index> in <string>.  Fails if a NIL
+ * value was passed in for <string>, if no character exists at <index>, or if
+ * <index> is out of bounds.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE charAtIndex
+  ( string : <#StringType#>; index : CARDINAL; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.StoreAtIndex( string, index, char, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Stores <char> at <index> in <string>.  Replaces any existing character at
+ * <index>.  Fails if NIL is passed in for <string> or <index> is equal or
+ * grater than the length of the stored string.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE StoreAtIndex ( string : <#TreeType#>;
+                         index  : CARDINAL;
+                         char   : Value;
+                     VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * function:  <#ModuleIdent#>.length( string, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Returns the length of the character string stored in <string>. Returns 0 if
+ * <tree> if NIL is passed in for <tree>.
+ *
+ * The status of the operation is passed in <status> *)
+
+PROCEDURE length ( string : <#StringType#>; VAR status : Status ) : CARDINAL;
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.AppendChars( string, chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Appends <chars> to <string>.  Fails if NIL is passed in for <string> or if
+ * the operation would exceed the capacity of <string>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE AppendChars ( string : <#StringType#>;
+                        chars  : ARRAY OF Value;
+                    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.InsertChars( string, index, chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Inserts <chars> at index <index> in <string>.  Fails if NIL is passed in
+ * for <string>, if index is equal or greater than the length of <string>, or
+ * if the operation would exceed the capacity of <string>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE InsertChars ( string : <#StringType#>;
+                        index  : CARDINAL;
+                        chars  : ARRAY OF Value;
+                    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.ReplaceChars( string, index, chars, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Replaces <chars> with an equal number of characters stored at index <index>
+ * in <string>.  Fails if NIL is passed in for <string>, if index is equal or
+ * greater than the length of <string>, or if the operation would exceed the
+ * capacity of <string>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE ReplaceChars ( string : <#StringType#>;
+                         index  : CARDINAL;
+                         chars  : ARRAY OF Value;
+                     VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.RemoveChars( string, start, end, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Removes characters from start index <start> to end index <end> in <string>.
+ * Fails if NIL is passed in for <string>, if <start> or <end> is equal or
+ * greater than the length of <string>, or if the operation would exceed the
+ * capacity of <string>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+PROCEDURE RemoveChars ( string : <#StringType#>;
+                        start,
+                        end    : CARDINAL;
+                    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.Dispose( string )
+ * ---------------------------------------------------------------------------
+ *
+ * Disposes of string object <string> and passes NIL in <string>. *)
+
+PROCEDURE Dispose ( VAR string : <#StringType#> );
 
 END <#ModuleIdent#>.
 ```
