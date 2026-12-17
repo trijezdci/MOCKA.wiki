@@ -1273,7 +1273,7 @@ PROCEDURE isEq ( string1, string2 : <#StringType#>; VAR status : Status ) : BOOL
  * ---------------------------------------------------------------------------
  *
  * Returns the rank of <string1> relative to <string2> after comparing their
- * respective character arrays using the prevailing collation order set in
+ * respective character arrays using the prevailing collation order setting
  * in module Collation. Fails if NIL was passed for <string1> or <string2>.
  *
  * The status of the operation is passed back in <status>. *)
@@ -1281,7 +1281,7 @@ PROCEDURE isEq ( string1, string2 : <#StringType#>; VAR status : Status ) : BOOL
 PROCEDURE rank ( string1, string2 : <#StringType#>; VAR status : Status ) : Ordering;
 
 (* ---------------------------------------------------------------------------
- * function:  <#ModuleIdent#>.matches( string1, chars, status )
+ * function:  <#ModuleIdent#>.matches( string, chars, status )
  * ---------------------------------------------------------------------------
  *
  * Returns TRUE if the character array in <string> matches <chars>.  Fails if
@@ -1311,7 +1311,7 @@ PROCEDURE charAtIndex
  *
  * Stores <char> at <index> in <string>.  Replaces any existing character at
  * <index>.  Fails if NIL is passed in for <string> or <index> is equal or
- * grater than the length of the stored string.
+ * greater than the length of the stored string.
  *
  * The status of the operation is passed back in <status>. *)
 
@@ -1325,7 +1325,7 @@ PROCEDURE StoreAtIndex ( string : <#StringType#>;
  * ---------------------------------------------------------------------------
  *
  * Returns the length of the character string stored in <string>. Returns zero
- * if NIL is passed in for <tree>.
+ * if NIL is passed in for <string>.
  *
  * The status of the operation is passed in <status> *)
 
@@ -1381,8 +1381,7 @@ PROCEDURE ReplaceChars ( string : <#StringType#>;
  *
  * Removes characters from start index <start> to end index <end> in <string>.
  * Fails if NIL is passed in for <string>, if <start> or <end> is equal or
- * greater than the length of <string>, or if the operation would exceed the
- * capacity of <string>.
+ * greater than the length of <string>, or if <end> is greater than <start>.
  *
  * The status of the operation is passed back in <status>. *)
 
@@ -1390,6 +1389,40 @@ PROCEDURE RemoveChars ( string : <#StringType#>;
                         start,
                         end    : CARDINAL;
                     VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.withCharsDo( string, action, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Passes the internal character array of <string> and its current length to
+ * handler <action> by value.  Fails if NIL is passed in for <string> or 
+ * or <action>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+TYPE CharArrayHandler =
+  PROCEDURE ( (* storedArray *) ARRAY OF Value, (* currLen *) CARDINAL );
+
+PROCEDURE withCharsDo ( string : <#StringType#>;
+                        action : CharArrayHandler;
+                    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * procedure:  <#ModuleIdent#>.withMutableCharsDo( string, action, status )
+ * ---------------------------------------------------------------------------
+ *
+ * Passes the internal character array of <string> and its current length to
+ * handler <action> by reference.  Fails if NIL is passed in for <string> or 
+ * or <action>.
+ *
+ * The status of the operation is passed back in <status>. *)
+
+TYPE MutableCharArrayHandler =
+  PROCEDURE ( (* storedArray *) VAR ARRAY OF Value, (* currLen *) VAR CARDINAL );
+
+PROCEDURE withMutableCharsDo ( string : <#StringType#>;
+                               action : MutableCharArrayHandler;
+                           VAR status : Status );
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.Dispose( string )
@@ -1409,7 +1442,7 @@ DEFINITION MODULE <#ModuleIdent#>;
 
 (* In-Place Array Sorting *)
 
-FROM Collections IMPORT Order;
+FROM Collections IMPORT SortOrder, Ordering;
 
 (* ---------------------------------------------------------------------------
  * Element type
@@ -1422,11 +1455,11 @@ TYPE Element = <#ElementType#>;
  * ---------------------------------------------------------------------------
  *
  * Returns:
- *  o  -1 if <elem1> precedes <elem2>
- *  o   0 if <elem1> is equal to <elem2>
- *  o  +1 if <elem1> follows <elem2> *)
+ *  o  Precedes if <elem1> precedes <elem2>
+ *  o  Equals   if <elem1> is equal to <elem2>
+ *  o  Succeeds if <elem1> follows <elem2> *)
 
-TYPE CompareProc = PROCEDURE ( Element, Element ) : INTEGER;
+TYPE CompareProc = PROCEDURE ( Element, Element ) : Ordering;
 
 (* ---------------------------------------------------------------------------
  * procedure:  <#ModuleIdent#>.Sort( array, order )
