@@ -1328,14 +1328,9 @@ END Unichar.
 ```modula-2
 DEFINITION MODULE Utf8;
 
-(* UTF8 Type *)
-
-FROM Unichar IMPORT UNICHAR;
-
 (* Maximum UTF8 Length *)
 
 CONST MaxUTF8Length = 4; (* RFC 3629 *)
-
 
 (* UTF8 Type *)
 
