@@ -14,14 +14,20 @@
 - [Process](#process)
 - [Signals](#signals)
 - [Sockets](#sockets)
+- [Threads](#threads)
+
+### Low-Level Unix API
 - [SysLib.bsd](#syslib.bsd)
 - [SysLib.darwin](#syslib.darwin)
 - [SysLib.linux](#syslib.linux)
-- [Threads](#threads)
 - [libc](#libc)
 
 ### Internet & Web
 - [Curl](#curl)
+
+### Databases
+- [LMDB](#lmdb)
+- [SQLite](#sqlite)
 
 ### Memory Management
 - [MemPools](#mempools)
@@ -1368,6 +1374,219 @@ PROCEDURE GetTotalTime
 PROCEDURE GetErrorMessage ( session : Session; VAR msg : ARRAY OF UNICHAR );
 
 END Curl.
+```
+
+## LMDB
+
+```modula-2
+DEFINITION MODULE LMDB;
+
+(* MOCKA Interface to liblmdb *)
+
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+
+(* ---------------------------------------------------------------------------
+ * Status, Flags & Cursor Operations
+ * ------------------------------------------------------------------------ *)
+
+TYPE
+  Status =
+    ( Success,          (* Operation completed successfully *)
+      NotFound,         (* Key/data pair not found (MDB_NOTFOUND) *)
+      KeyExists,        (* Key/data pair already exists (MDB_KEYEXIST) *)
+      MapFull,          (* Environment mapsize limit reached (MDB_MAP_FULL) *)
+      DbsFull,          (* Max named databases reached (MDB_DBS_FULL) *)
+      ReadersFull,      (* Max concurrent readers reached (MDB_READERS_FULL) *)
+      TxnFull,          (* Transaction has too many dirty pages (MDB_TXN_FULL) *)
+      CursorFull,       (* Cursor stack limit reached (MDB_CURSOR_FULL) *)
+      PageFull,         (* Page has not enough space (MDB_PAGE_FULL) *)
+      MapResized,       (* Database contents grew beyond current mapsize *)
+      Incompatible,     (* Operation and DB flags are incompatible *)
+      BadTxn,           (* Transaction must abort, has child, or is invalid *)
+      BadValSize,       (* Unsupported size of key/DB name/data *)
+      PermissionDenied, (* Insufficient filesystem permissions *)
+      InvalidHandle,    (* NIL or closed Env, Txn, Dbi, or Cursor *)
+      BufferTooSmall,   (* Caller buffer cannot hold retrieved value *)
+      AllocationFailed, (* Memory allocation failed *)
+      Failure );        (* General or underlying OS/LMDB error *)
+
+  EnvFlag =
+    ( NoSubDir,         (* Path is a file rather than a directory *)
+      ReadOnly,         (* Open environment in read-only mode *)
+      NoMetaSync,       (* Flush system buffers to disk only once per txn *)
+      NoSync,           (* Don't flush system buffers to disk when committing *)
+      MapAsync,         (* Use asynchronous msync when WriteMap is used *)
+      NoLock,           (* Don't use any locking (caller manages concurrency) *)
+      NoReadAhead );    (* Turn off readahead *)
+      
+  EnvFlags = SET OF EnvFlag;
+
+  DbFlag =
+    ( ReverseKey,       (* Keys are strings to be compared in reverse order *)
+      DupSort,          (* Duplicate keys may be used in the database *)
+      IntegerKey,       (* Keys are binary integers in native byte order *)
+      DupFixed,         (* Duplicate data items are fixed-size *)
+      IntegerDup,       (* Duplicate data items are binary integers *)
+      ReverseDup,       (* Duplicate data items compared in reverse order *)
+      Create );         (* Create named database if it does not already exist *)
+      
+  DbFlags = SET OF DbFlag;
+
+  PutFlag =
+    ( NoOverwrite,      (* Enter new key/data pair only if key does not exist *)
+      NoDupData,        (* Enter new key/data pair only if it doesn't exist *)
+      Current,          (* Replace item at current cursor position *)
+      Append,           (* Append key/data pair to end of database *)
+      AppendDup );      (* Append duplicate data item to end of key's list *)
+      
+  PutFlags = SET OF PutFlag;
+
+  CursorOp =
+    ( First,            (* Position at first key/data item *)
+      FirstDup,         (* Position at first data item of current key *)
+      GetBoth,          (* Position at key/data pair *)
+      GetBothRange,     (* Position at key, nearest data *)
+      GetCurrent,       (* Return key/data at current cursor position *)
+      GetMultiple,      (* Return up to a page of duplicate data items *)
+      Last,             (* Position at last key/data item *)
+      LastDup,          (* Position at last data item of current key *)
+      Next,             (* Position at next data item *)
+      NextDup,          (* Position at next data item of current key *)
+      NextMultiple,     (* Return up to a page of duplicate data items *)
+      NextNoDup,        (* Position at first data item of next key *)
+      Prev,             (* Position at previous data item *)
+      PrevDup,          (* Position at previous data item of current key *)
+      PrevNoDup,        (* Position at last data item of previous key *)
+      SetKey,           (* Position at specified key *)
+      SetRange );       (* Position at first key >= specified key *)
+
+  Env;    (* OPAQUE - MDB_env* *)
+  Txn;    (* OPAQUE - MDB_txn* *)
+  Dbi;    (* OPAQUE - MDB_dbi *)
+  Cursor; (* OPAQUE - MDB_cursor* *)
+
+  (* Zero-copy slice descriptor matching MDB_val *)
+  Val = RECORD
+    size : CARDINAL64;
+    data : ADDRESS;
+  END;
+
+(* ---------------------------------------------------------------------------
+ * Environment Management
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE OpenEnv
+  ( path : ARRAY OF CHAR;
+    flags : EnvFlags;
+    mode : CARDINAL32;
+    mapSize : CARDINAL64;
+    maxDbs : CARDINAL32;
+    VAR env : Env;
+    VAR status : Status );
+
+PROCEDURE SyncEnv ( env : Env; force : BOOLEAN; VAR status : Status );
+
+PROCEDURE CloseEnv ( VAR env : Env );
+
+(* ---------------------------------------------------------------------------
+ * Transactions & Named Databases
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE BeginTxn
+  ( env : Env;
+    parent : Txn;
+    readOnly : BOOLEAN;
+    VAR txn : Txn;
+    VAR status : Status );
+
+PROCEDURE CommitTxn ( VAR txn : Txn; VAR status : Status );
+
+PROCEDURE AbortTxn ( VAR txn : Txn );
+
+PROCEDURE OpenDb
+  ( txn : Txn;
+    name : ARRAY OF CHAR; (* "" for default unnamed DB *)
+    flags : DbFlags;
+    VAR dbi : Dbi;
+    VAR status : Status );
+
+PROCEDURE DropDb
+  ( txn : Txn;
+    dbi : Dbi;
+    deleteDb : BOOLEAN;
+    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Key/Value Operations (Byte Buffers & Zero-Copy Val Slices)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE PutBytes
+  ( txn : Txn;
+    dbi : Dbi;
+    key : ARRAY OF BYTE;
+    keyLen : CARDINAL64;
+    val : ARRAY OF BYTE;
+    valLen : CARDINAL64;
+    flags : PutFlags;
+    VAR status : Status );
+
+PROCEDURE GetBytes
+  ( txn : Txn;
+    dbi : Dbi;
+    key : ARRAY OF BYTE;
+    keyLen : CARDINAL64;
+    VAR val : ARRAY OF BYTE;
+    VAR actualLen : CARDINAL64;
+    VAR status : Status );
+
+(* Zero-copy lookup: returns pointer directly into memory-mapped page
+   valid until transaction ends or next write operation *)
+PROCEDURE GetVal
+  ( txn : Txn;
+    dbi : Dbi;
+    key : Val;
+    VAR val : Val;
+    VAR status : Status );
+
+PROCEDURE DeleteKey
+  ( txn : Txn;
+    dbi : Dbi;
+    key : ARRAY OF BYTE;
+    keyLen : CARDINAL64;
+    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Cursor Iteration
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE OpenCursor
+  ( txn : Txn;
+    dbi : Dbi;
+    VAR cursor : Cursor;
+    VAR status : Status );
+
+PROCEDURE CursorGet
+  ( cursor : Cursor;
+    VAR key : Val;
+    VAR val : Val;
+    op : CursorOp;
+    VAR status : Status );
+
+PROCEDURE CursorPut
+  ( cursor : Cursor;
+    key : Val;
+    val : Val;
+    flags : PutFlags;
+    VAR status : Status );
+
+PROCEDURE CursorDelete
+  ( cursor : Cursor;
+    noDupData : BOOLEAN;
+    VAR status : Status );
+
+PROCEDURE CloseCursor ( VAR cursor : Cursor );
+
+END LMDB.
 ```
 
 ## MemPools
