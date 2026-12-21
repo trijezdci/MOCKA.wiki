@@ -7,6 +7,7 @@
 - [Arguments](#arguments)
 - [Clock](#clock)
 - [Curses](#curses)
+- [Directory](#directory)
 - [ErrNumbers](#errnumbers)
 - [FileSystem](#filesystem)
 - [OSEnv](#osenv)
@@ -257,6 +258,91 @@ PROCEDURE ClearToBottom ( VAR status : Status );
 PROCEDURE End ( VAR status : Status );
 
 END Curses.
+```
+
+## Directory
+
+```modula-2
+DEFINITION MODULE Directory;
+
+(* POSIX Directory Enumeration & Traversal *)
+
+(* ---------------------------------------------------------------------------
+ * Status, Entry Kinds & Opaque Handle Types
+ * ------------------------------------------------------------------------ *)
+
+TYPE
+  Status =
+    ( Success,          (* Operation completed successfully *)
+      FileNotFound,     (* Directory path does not exist *)
+      NotADirectory,    (* Path exists but is not a directory *)
+      PermissionDenied, (* Insufficient permissions to read directory *)
+      BufferTooSmall,   (* Output buffer cannot hold entry name + NUL *)
+      NoMoreEntries,    (* End of directory stream reached *)
+      InvalidHandle,    (* NIL or closed DirStream handle *)
+      InvalidHandler,   (* NIL callback procedure passed *)
+      AllocationFailed, (* Memory allocation failed *)
+      Failure );        (* Underlying OS error *)
+
+  EntryKind =
+    ( RegularFile,      (* Regular file (DT_REG) *)
+      Directory,        (* Subdirectory (DT_DIR) *)
+      SymLink,          (* Symbolic link (DT_LNK) *)
+      Fifo,             (* Named pipe / FIFO (DT_FIFO) *)
+      Socket,           (* Local domain socket (DT_SOCK) *)
+      CharDevice,       (* Character special device (DT_CHR) *)
+      BlockDevice,      (* Block special device (DT_BLK) *)
+      Unknown );        (* Unknown or unsupported entry type *)
+
+  DirStream; (* OPAQUE *) (* wraps POSIX DIR* pointer *)
+
+  (* Callback invoked for each entry; return TRUE to continue, FALSE to stop *)
+  EntryHandler = PROCEDURE ( (* name *) ARRAY OF CHAR,
+                             (* kind *) EntryKind ) : BOOLEAN;
+
+(* ---------------------------------------------------------------------------
+ * Pull-Style Directory Stream Iteration (opendir / readdir / closedir)
+ * ------------------------------------------------------------------------ *)
+
+(* Opens directory at <path> for iteration, skips "." and ".." *)
+PROCEDURE Open
+  ( path       : ARRAY OF CHAR;
+    VAR dir    : DirStream;
+    VAR status : Status );
+
+(* Reads the next NUL-terminated entry name and kind from <dir>.
+   Sets <status> to NoMoreEntries when all entries have been read. *)
+PROCEDURE ReadNext
+  ( dir        : DirStream;
+    VAR name   : ARRAY OF CHAR;
+    VAR kind   : EntryKind;
+    VAR status : Status );
+
+(* Resets <dir> stream position back to the first entry (rewinddir) *)
+PROCEDURE Rewind ( dir : DirStream; VAR status : Status );
+
+(* Closes <dir> stream and passes NIL back in <dir> *)
+PROCEDURE Close ( VAR dir : DirStream );
+
+(* ---------------------------------------------------------------------------
+ * Push-Style Enumeration & Counting Helpers
+ * ------------------------------------------------------------------------ *)
+
+(* Invokes <action> for each entry in <path>, excluding "." and "..",
+   until all entries have been visited or <action> returns FALSE. *)
+PROCEDURE WithEachEntryDo
+  ( path        : ARRAY OF CHAR;
+    action      : EntryHandler;
+    VAR visited : CARDINAL32;
+    VAR status  : Status );
+
+(* Returns the number of entries in <path>, excluding "." and "..".
+   Returns zero on failure. *)
+PROCEDURE entryCount
+  ( path       : ARRAY OF CHAR;
+    VAR status : Status ) : CARDINAL32;
+
+END Directory.
 ```
 
 ## ErrNumbers
