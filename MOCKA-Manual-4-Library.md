@@ -1149,42 +1149,62 @@ PROCEDURE Reset ( session : Session; VAR status : Status );
  * Request Configuration (accepts both ARRAY OF CHAR and ARRAY OF UNICHAR)
  * ------------------------------------------------------------------------ *)
 
-PROCEDURE SetUrl ( session : Session; url : ARRAY OF UNICHAR; VAR status : Status );
-PROCEDURE SetMethod ( session : Session; method : Method; VAR status : Status );
-PROCEDURE SetBodyText ( session : Session; body : ARRAY OF UNICHAR; VAR status : Status );
-PROCEDURE SetBodyBytes ( session : Session; data : ARRAY OF BYTE; len : CARDINAL64; VAR status : Status );
-PROCEDURE SetUserAgent ( session : Session; agent : ARRAY OF UNICHAR; VAR status : Status );
-PROCEDURE SetTimeout ( session : Session; timeoutMs : CARDINAL; VAR status : Status );
-PROCEDURE SetFollowRedirects ( session : Session; enable : BOOLEAN; maxRedirects : CARDINAL; VAR status : Status );
-PROCEDURE SetVerifySSL ( session : Session; verifyPeer, verifyHost : BOOLEAN; VAR status : Status );
+PROCEDURE SetUrl
+  ( session : Session; url : ARRAY OF UNICHAR; VAR status : Status );
+PROCEDURE SetMethod
+  ( session : Session; method : Method; VAR status : Status );
+PROCEDURE SetBodyText
+  ( session : Session; body : ARRAY OF UNICHAR; VAR status : Status );
+PROCEDURE SetBodyBytes
+  ( session : Session;
+    data : ARRAY OF BYTE; len : CARDINAL64; VAR status : Status );
+PROCEDURE SetUserAgent
+  ( session : Session; agent : ARRAY OF UNICHAR; VAR status : Status );
+PROCEDURE SetTimeout
+  ( session : Session; timeoutMs : CARDINAL; VAR status : Status );
+PROCEDURE SetFollowRedirects
+  ( session : Session;
+    enable : BOOLEAN; maxRedirects : CARDINAL; VAR status : Status );
+PROCEDURE SetVerifySSL
+  ( session : Session; verifyPeer, verifyHost : BOOLEAN; VAR status : Status );
 
 (* ---------------------------------------------------------------------------
  * HTTP Header List Management
  * ------------------------------------------------------------------------ *)
 
 PROCEDURE NewHeaders ( VAR headers : HeaderList; VAR status : Status );
-PROCEDURE AddHeader ( headers : HeaderList; line : ARRAY OF UNICHAR; VAR status : Status );
-PROCEDURE SetHeaders ( session : Session; headers : HeaderList; VAR status : Status );
+PROCEDURE AddHeader
+  ( headers : HeaderList; line : ARRAY OF UNICHAR; VAR status : Status );
+PROCEDURE SetHeaders
+  ( session : Session; headers : HeaderList; VAR status : Status );
 PROCEDURE FreeHeaders ( VAR headers : HeaderList );
 
 (* ---------------------------------------------------------------------------
  * Execution & Response Capture
  * ------------------------------------------------------------------------ *)
 
-PROCEDURE SetWriteCallback ( session : Session; cb : DataProc; userData : ADDRESS; VAR status : Status );
+PROCEDURE SetWriteCallback
+  ( session : Session; cb : DataProc; userData : ADDRESS; VAR status : Status );
 PROCEDURE Perform ( session : Session; VAR status : Status );
 
 (* Convenience helpers: execute request and capture full response *)
 
-PROCEDURE FetchString ( session : Session; VAR body : UniStringT; VAR httpCode : INTEGER; VAR status : Status );
-PROCEDURE FetchBytes ( session : Session; VAR buf : ARRAY OF BYTE; VAR got : CARDINAL64; VAR httpCode : INTEGER; VAR status : Status );
+PROCEDURE FetchString
+  ( session : Session;
+    VAR body : UniStringT; VAR httpCode : INTEGER; VAR status : Status );
+PROCEDURE FetchBytes
+  ( session : Session;
+    VAR buf : ARRAY OF BYTE;
+    VAR got : CARDINAL64; VAR httpCode : INTEGER; VAR status : Status );
 
 (* ---------------------------------------------------------------------------
  * Transfer Inspection & Diagnostics
  * ------------------------------------------------------------------------ *)
 
-PROCEDURE GetResponseCode ( session : Session; VAR httpCode : INTEGER; VAR status : Status );
-PROCEDURE GetTotalTime ( session : Session; VAR seconds : LONGREAL; VAR status : Status );
+PROCEDURE GetResponseCode
+  ( session : Session; VAR httpCode : INTEGER; VAR status : Status );
+PROCEDURE GetTotalTime
+  ( session : Session; VAR seconds : LONGREAL; VAR status : Status );
 PROCEDURE GetErrorMessage ( session : Session; VAR msg : ARRAY OF UNICHAR );
 
 END Curl.
