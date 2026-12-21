@@ -312,6 +312,8 @@ PROCEDURE isRegularFile ( path : ARRAY OF CHAR ) : BOOLEAN;
 
 PROCEDURE isDirectory ( path : ARRAY OF CHAR ) : BOOLEAN;
 
+PROCEDURE isSymLink ( path : ARRAY OF CHAR ) : BOOLEAN;
+
 PROCEDURE GetFileSize
   ( path : ARRAY OF CHAR; VAR size : LONGINT; VAR s : Status );
 
@@ -331,6 +333,23 @@ PROCEDURE RemoveFile ( path : ARRAY OF CHAR; VAR s : Status );
 PROCEDURE CreateDir ( path : ARRAY OF CHAR; VAR s : Status );
 
 PROCEDURE RemoveDir ( path : ARRAY OF CHAR; VAR s : Status );
+
+PROCEDURE CreateSymLink
+  ( target, linkPath : ARRAY OF CHAR; VAR s : Status );
+
+PROCEDURE RemoveSymLink
+  ( path : ARRAY OF CHAR; VAR s : Status );
+
+PROCEDURE ReadSymLink
+  ( linkPath : ARRAY OF CHAR;
+    VAR target : ARRAY OF CHAR; VAR s : Status );
+
+PROCEDURE ResolvePath
+  ( path : ARRAY OF CHAR;
+    VAR resPath : ARRAY OF CHAR; VAR s : Status )
+
+PROCEDURE CreateHardLink
+  ( existingPath, newPath : ARRAY OF CHAR; VAR s : Status );
 
 END FileSystem.
 ```
