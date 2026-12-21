@@ -10,6 +10,7 @@ MOCKA `amd64(PIM)` implements the Modula-2 programming language as defined in th
 * **Lowline in Identifiers:** The underscore character (`_`) is treated as a letter and may be used in identifiers.
 * **Hexadecimal Literals:** Radix-16 integer literals prefixed with `0x` (e.g., `0xFF`, `0x1000`) are recognised.
 * **Removal of Octal Literals:** Legacy `B`- and `C`-suffixed octal literals have been removed from the language.
+* **Character Codes:** Character code literals consist of radix-16 numbers prefixed with `0u` (e.g. `0u20AC`)
 
 ### 3.1.2 Fixed-Width Whole Number Types
 MOCKA provides explicit fixed-width unsigned (`CARDINAL`) and signed (`INTEGER`) types:
@@ -32,12 +33,15 @@ Under the **LP64** data model, the traditional Modula-2 whole-number types are d
 ### 3.1.3 Type `BYTE`
 The type `BYTE`, exported from module `SYSTEM`, represents an individually addressable 8-bit storage unit (synonymous with `WORD`). No operations other than assignment are defined on `BYTE`. If a formal parameter is of type `BYTE`, the corresponding actual parameter may be of any 1-byte type. If a formal parameter is an open array `ARRAY OF BYTE`, the actual parameter may be of any type.
 
-### 3.1.4 Operators and Type Conversion
+### 3.1.4 Type `UNICHAR`
+The type `UNICHAR` is a 32-bit Unicode character type, representing the full Unicode character set with range [0u0 .. 0u10FFF]. Type `CHAR` is upwards compatible with type `UNICHAR` but the reverse requires explicit type conversion (e.g. unichar :: CHAR).
+
+### 3.1.5 Operators and Type Conversion
 * **Type Conversion Operator:** The `::` operator converts an expression to a specified target type, e.g. `expr :: TargetType`.
 * **Type Cast Syntax:** The `TargetType(value)` syntax has been deprecated, its use causes a compile time warning.
 * **Operator Synonyms:** The legacy operator synonyms `~`, `&`, and `<>` have been **removed** from the language.
 
-### 3.1.5 Private Modules and Re-Export on Import
+### 3.1.6 Private Modules and Re-Export on Import
 * **Local Modules:** Local modules have been deprecated, their use causes a compiler warning.
 * **Private Modules (`PRIVATE TO`):** A definition module may restrict visibility to an explicit list of client modules:
 
@@ -52,12 +56,14 @@ IMPORT Foo+, Bar+, Baz;
 (* Foo and Bar are re-exported; Baz is imported only *)
 ```
 
-### 3.1.6 Pervasive Procedures
+### 3.1.7 Pervasive Procedures
 * **TRUNC and FLOAT** are deprecated, their use causes a compiler warning.
+* **Unichar Constructor:** Pervasive function `UCHR()` returns the `UNICHAR` value for a given code point.
+* **String Length:** Pervasive function `LENGTH` returns the length of `CHAR` and `UNICHAR` character arrays.
 * **Extended `VAL(T, x)`:** Safe type transfer function supporting conversions across all built-in scalar types.
 * **Truncated Whole-Number Math:** `LOG2(x)`, `POW2(x)`, `LOG10(x)`, and `POW10(x)` for integer/cardinal arguments.
 
-### 3.1.7 Procedures in Module `SYSTEM`
+### 3.1.8 Procedures in Module `SYSTEM`
 Module `SYSTEM` exports additional low-level intrinsic procedures:
 * **Unsafe Type Transfer:** `SYSTEM.CAST(T, x)` reinterprets the bit pattern of `x` as type `T` (requires equal storage sizes).
 * **Bitwise Operations:** `SYSTEM.BWAND(x, y)`, `SYSTEM.BWOR(x, y)`, `SYSTEM.BWNOT(x)`.
@@ -114,6 +120,7 @@ MOCKA `amd64(PIM)` uses the **LP64** memory model (`INTEGER` is 32-bit; `LONGINT
 | `REAL` *(2)* | 4 | 4-byte boundary |
 | `LONGREAL` *(2)* | 8 | 8-byte boundary |
 | `BITSET` | 4 | 4-byte boundary |
+| `UNICHAR` | 4 | 4-byte boundary |
 | Set types | 4 | 4-byte boundary |
 | `ADDRESS` | 8 | 8-byte boundary |
 | Pointer types | 8 | 8-byte boundary |
@@ -146,6 +153,7 @@ The operands of binary operators must be compatible. In arithmetic binary operat
 | :--- | :--- |
 | `BOOLEAN` | `:=`, `AND`, `OR`, `NOT`, `=`, `#` |
 | `CHAR` | `:=`, `=`, `#`, `<=`, `<`, `>`, `>=` |
+| `UNICHAR` | `:=`, `=`, `#`, `<=`, `<`, `>`, `>=` |
 | `INTEGER16`, `INTEGER32`, `INTEGER64` | `:=`, `+`, `-`, `*`, `DIV`, `MOD`, `=`, `#`, `<=`, `<`, `>`, `>=` |
 | `CARDINAL16`, `CARDINAL32`, `CARDINAL64` | `:=`, `+`, `-`, `*`, `DIV`, `MOD`, `=`, `#`, `<=`, `<`, `>`, `>=` |
 | `REAL`, `LONGREAL` | `:=`, `+`, `-`, `*`, `/`, `=`, `#`, `<=`, `<`, `>`, `>=` |
@@ -181,7 +189,7 @@ MOCKA `amd64(PIM)` uses standard IEEE 754 single-precision (`REAL`, 32-bit) and 
 * **`WITH` Nesting Depth:** Up to 16 `WITH` statements may be nested simultaneously.
 * **`CASE` Label Span:** The difference between the largest and smallest ordinal values of labels in a `CASE` statement must not exceed 2048 (`ORD(max) - ORD(min) <= 2048`). Larger sparse ranges should be split across multiple `CASE` statements or rewritten using `IF-ELSIF`.
 * **Type Transfer Size Equality:** `SYSTEM.CAST(T, x)` requires `SIZE(T) = SIZE(x)`.
-* **String Constants and `0C` Termination:** String literals are automatically `0C`-terminated by the compiler. Because the terminating `0C` is excluded from the string's logical length, accessing `s[HIGH(s) + 1]` on an open array parameter will trigger an index bounds error when `%index` is active. Use `HIGH(s)` to determine the upper bound of open array string parameters.
+* **String Constants and `0u0` Termination:** String literals are automatically `0u0`-terminated by the compiler. Because the terminating `0u0` is excluded from the string's logical length, accessing `s[HIGH(s) + 1]` on an open array parameter will trigger an index bounds error when `%index` is active. Use `HIGH(s)` to determine the upper bound of open array string parameters.
 
 ---
 
