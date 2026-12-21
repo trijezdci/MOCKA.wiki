@@ -301,7 +301,7 @@ TYPE
                              (* kind *) EntryKind ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
- * Pull-Style Directory Stream Iteration (opendir / readdir / closedir)
+ * Fetch-Entry Traversal (opendir, readdir, closedir)
  * ------------------------------------------------------------------------ *)
 
 (* Opens directory at <path> for iteration, skips "." and ".." *)
@@ -325,7 +325,7 @@ PROCEDURE Rewind ( dir : DirStream; VAR status : Status );
 PROCEDURE Close ( VAR dir : DirStream );
 
 (* ---------------------------------------------------------------------------
- * Push-Style Enumeration & Counting Helpers
+ * Callback Traversal & Directory Count
  * ------------------------------------------------------------------------ *)
 
 (* Invokes <action> for each entry in <path>, excluding "." and "..",
