@@ -112,12 +112,13 @@ TYPE Timespec = RECORD
 END; (* Timespec *)
 
 (* ---------------------------------------------------------------------------
- * Legacy Process CPU Time (since program start or last ResetClock)
+ * Legacy Process CPU Time (elapsed clock ticks since process start)
  * ------------------------------------------------------------------------ *)
 
 PROCEDURE ResetClock;
-PROCEDURE UserTime () : INTEGER;
-PROCEDURE SystemTime () : INTEGER;
+PROCEDURE UserTime () : INTEGER32;
+PROCEDURE SystemTime () : INTEGER32;
+PROCEDURE ticksPerSecond () : CARDINAL32; (* sysconf(_SC_CLK_TCK) *)
 
 (* ---------------------------------------------------------------------------
  * High-Resolution Monotonic Clock (CLOCK_MONOTONIC)
@@ -138,7 +139,7 @@ PROCEDURE GetWallTime ( VAR ts : Timespec; VAR status : Status );
  * High-Resolution Sleep (nanosleep wrapper)
  * ------------------------------------------------------------------------ *)
 
-PROCEDURE SleepMilliseconds ( ms : CARDINAL; VAR status : Status );
+PROCEDURE SleepMilliseconds ( ms : CARDINAL32; VAR status : Status );
 PROCEDURE SleepMicroseconds ( us : CARDINAL64; VAR status : Status );
 PROCEDURE SleepNanoseconds ( ns : CARDINAL64; VAR status : Status );
 
