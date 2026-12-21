@@ -1589,6 +1589,199 @@ PROCEDURE CloseCursor ( VAR cursor : Cursor );
 END LMDB.
 ```
 
+## SQLite
+
+```modula-2
+DEFINITION MODULE SQLite; (* Embedded Relational SQL Database Engine *)
+
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+FROM UniString IMPORT UniStringT;
+
+(* ---------------------------------------------------------------------------
+ * Status, Open Flags & Column Types
+ * ------------------------------------------------------------------------ *)
+
+TYPE
+  Status =
+    ( Success,          (* Operation completed successfully (SQLITE_OK) *)
+      Row,              (* Step produced another result row (SQLITE_ROW) *)
+      Done,             (* Step finished executing statement (SQLITE_DONE) *)
+      Busy,             (* Database file is locked by another connection *)
+      Locked,           (* Table in the database is locked *)
+      ReadOnlyError,    (* Attempt to write a readonly database *)
+      Constraint,       (* Abort due to constraint violation *)
+      Mismatch,         (* Data type mismatch *)
+      Misuse,           (* Library used incorrectly *)
+      CantOpen,         (* Unable to open the database file *)
+      Corrupt,          (* Database disk image is malformed *)
+      NoMemory,         (* Memory allocation failed *)
+      RangeError,       (* Parameter or column index out of range *)
+      BufferTooSmall,   (* Caller buffer cannot hold retrieved text/blob *)
+      InvalidHandle,    (* NIL or closed Database or Statement handle *)
+      Failure );        (* General or underlying SQLite error *)
+
+  OpenFlag =
+    ( ReadOnly,         (* Open database in read-only mode *)
+      ReadWrite,        (* Open database for reading and writing *)
+      Create,           (* Create database file if it does not exist *)
+      Memory,           (* Open an in-memory database *)
+      NoMutex,          (* Multi-thread mode: no mutex on connection *)
+      FullMutex );      (* Serialized mode: full mutex protection *)
+  OpenFlags = SET OF OpenFlag;
+
+  ColumnType =
+    ( IntegerCol,       (* 64-bit signed integer (SQLITE_INTEGER) *)
+      FloatCol,         (* 64-bit IEEE floating point (SQLITE_FLOAT) *)
+      TextCol,          (* UTF-8 text string (SQLITE_TEXT) *)
+      BlobCol,          (* Raw binary BLOB (SQLITE_BLOB) *)
+      NullCol );        (* SQL NULL value (SQLITE_NULL) *)
+
+  Database;  (* OPAQUE - sqlite3* *)
+  Statement; (* OPAQUE - sqlite3_stmt* *)
+
+(* ---------------------------------------------------------------------------
+ * Database Connection Lifecycle & Direct Execution
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE Open
+  ( path : ARRAY OF CHAR;
+    flags : OpenFlags;
+    VAR db : Database;
+    VAR status : Status );
+
+PROCEDURE Close ( VAR db : Database; VAR status : Status );
+
+PROCEDURE SetBusyTimeout
+  ( db : Database;
+    timeoutMs : CARDINAL32;
+    VAR status : Status );
+
+(* Executes one or more SQL statements (DDL, BEGIN, COMMIT, PRAGMA) *)
+PROCEDURE Execute
+  ( db : Database;
+    sql : ARRAY OF CHAR;
+    VAR status : Status );
+
+PROCEDURE GetLastError ( db : Database; VAR msg : ARRAY OF CHAR );
+
+PROCEDURE lastInsertRowID ( db : Database ) : INTEGER64;
+
+PROCEDURE rowsChanged ( db : Database ) : INTEGER32;
+
+(* ---------------------------------------------------------------------------
+ * Prepared Statements
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE Prepare
+  ( db : Database;
+    sql : ARRAY OF CHAR;
+    VAR stmt : Statement;
+    VAR status : Status );
+
+PROCEDURE Step ( stmt : Statement; VAR status : Status );
+
+PROCEDURE Reset ( stmt : Statement; VAR status : Status );
+
+PROCEDURE ClearBindings ( stmt : Statement; VAR status : Status );
+
+PROCEDURE Finalize ( VAR stmt : Statement; VAR status : Status );
+
+PROCEDURE bindParameterCount ( stmt : Statement ) : CARDINAL32;
+
+PROCEDURE bindParameterIndex
+  ( stmt : Statement;
+    name : ARRAY OF CHAR ) : CARDINAL32; (* 1-based; 0 if not found *)
+
+(* ---------------------------------------------------------------------------
+ * Parameter Binding (1-based parameter indices)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE BindNull
+  ( stmt : Statement;
+    index : CARDINAL32;
+    VAR status : Status );
+
+PROCEDURE BindInt64
+  ( stmt : Statement;
+    index : CARDINAL32;
+    val : INTEGER64;
+    VAR status : Status );
+
+PROCEDURE BindReal
+  ( stmt : Statement;
+    index : CARDINAL32;
+    val : LONGREAL;
+    VAR status : Status );
+
+PROCEDURE BindText
+  ( stmt : Statement;
+    index : CARDINAL32;
+    text : ARRAY OF CHAR;
+    VAR status : Status );
+
+PROCEDURE BindUniText
+  ( stmt : Statement;
+    index : CARDINAL32;
+    text : UniStringT;
+    VAR status : Status );
+
+PROCEDURE BindBlob
+  ( stmt : Statement;
+    index : CARDINAL32;
+    buf : ARRAY OF BYTE;
+    len : CARDINAL32;
+    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Result Column Inspection & Extraction (0-based column indices)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE columnCount ( stmt : Statement ) : CARDINAL32;
+
+PROCEDURE columnType
+  ( stmt : Statement;
+    col : CARDINAL32 ) : ColumnType;
+
+PROCEDURE columnBytes
+  ( stmt : Statement;
+    col : CARDINAL32 ) : CARDINAL32;
+
+PROCEDURE GetColumnName
+  ( stmt : Statement;
+    col : CARDINAL32;
+    VAR name : ARRAY OF CHAR;
+    VAR status : Status );
+
+PROCEDURE columnInt64
+  ( stmt : Statement;
+    col : CARDINAL32 ) : INTEGER64;
+
+PROCEDURE columnReal
+  ( stmt : Statement;
+    col : CARDINAL32 ) : LONGREAL;
+
+PROCEDURE GetColumnText
+  ( stmt : Statement;
+    col : CARDINAL32;
+    VAR text : ARRAY OF CHAR;
+    VAR status : Status );
+
+PROCEDURE GetColumnUniText
+  ( stmt : Statement;
+    col : CARDINAL32;
+    VAR text : UniStringT;
+    VAR status : Status );
+
+PROCEDURE GetColumnBlob
+  ( stmt : Statement;
+    col : CARDINAL32;
+    VAR buf : ARRAY OF BYTE;
+    VAR actualLen : CARDINAL32;
+    VAR status : Status );
+
+END SQLite.
+```
+
 ## MemPools
 
 ```modula-2
