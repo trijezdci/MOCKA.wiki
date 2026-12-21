@@ -30,7 +30,7 @@
 - [LMDB](#lmdb)
 - [SQLite](#sqlite)
 
-## Key/Value Store
+### Key/Value Store
 - [Dict](#dict)
 - [DictCodec](#dictcodec)
 - [DictCodecType](#dictcodectype)
