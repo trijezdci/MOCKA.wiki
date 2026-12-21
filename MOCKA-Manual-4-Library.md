@@ -30,6 +30,17 @@
 - [LMDB](#lmdb)
 - [SQLite](#sqlite)
 
+## Key/Value Store
+- [Dict](#dict)
+- [DictCodec](#dictcodec)
+- [DictCodecType](#dictcodectype)
+- [ASN1Codec](#asn1codec)
+- [JASONCodec](#jasoncodec)
+- [PlistCodec](#jasoncodec)
+- [SExprCodec](#sexprcodec)
+- [XMLPlistCodec](#xmlplistcodec)
+
+
 ### Memory Management
 - [MemPools](#mempools)
 - [Storage](#storage)
@@ -55,7 +66,6 @@
 - [RealConv](#realconv)
 
 ### Miscellaneous
-- [Dict](#dict)
 - [Exceptions](#exceptions)
 - [Hash](#hash)
 - [LongHash](#longhash)
@@ -1892,6 +1902,397 @@ PROCEDURE GetColumnBlob
 END SQLite.
 ```
 
+## Dict
+
+```modula-2
+DEFINITION MODULE Dict;
+
+(* Property Dictionary *)
+
+FROM SYSTEM IMPORT BYTE;
+FROM UniString IMPORT UniStringT;
+
+TYPE Status =
+  ( Success,
+    FileNotFound,
+    SyntaxError,
+    TypeMismatch,
+    KeyNotFound,
+    IndexOutOfBounds,
+    InvalidHandler,
+    IOError,
+    AllocationFailed );
+
+TYPE NodeKind =
+  ( DictNode,
+    ArrayNode,
+    StringNode,
+    BoolNode,
+    IntNode,
+    RealNode,
+    DataNode );
+
+TYPE Node; (* OPAQUE *)
+
+(* Lifecycle & Reference Counting *)
+
+PROCEDURE new ( VAR status : Status ) : Node;
+PROCEDURE Retain ( VAR node : Node );
+PROCEDURE Release ( VAR node : Node );
+
+(* Introspection *)
+
+PROCEDURE kind ( node : Node ) : NodeKind;
+PROCEDURE count ( node : Node ) : CARDINAL;
+
+(* Dictionary Operations *)
+
+PROCEDURE valueForKey
+  ( dict : Node; key : ARRAY OF CHAR; VAR status : Status ) : Node;
+PROCEDURE SetValueForKey
+  ( dict : Node; key : ARRAY OF CHAR; val : Node; VAR status : Status );
+PROCEDURE RemoveValueForKey
+  ( dict : Node; key : ARRAY OF CHAR; VAR status : Status );
+
+(* Array Operations *)
+
+PROCEDURE newArray ( VAR status : Status ) : Node;
+PROCEDURE elementAtIndex
+  ( array : Node; index : CARDINAL; VAR status : Status ) : Node;
+PROCEDURE AppendElement ( array : Node; elem : Node; VAR status : Status );
+PROCEDURE RemoveElementAtIndex
+  ( array : Node; index : CARDINAL; VAR status : Status );
+
+(* Other Node Constructors *)
+
+PROCEDURE newString ( str : UniStringT; VAR status : Status ) : Node;
+PROCEDURE newBool ( val : BOOLEAN; VAR status : Status ) : Node;
+PROCEDURE newInt ( val : LONGINT; VAR status : Status ) : Node;
+PROCEDURE newReal ( val : LONGREAL; VAR status : Status ) : Node;
+PROCEDURE newData
+  ( buf : ARRAY OF BYTE; len : CARDINAL; VAR status : Status ) : Node;
+
+(* Scalar Getters *)
+
+PROCEDURE boolValue ( node : Node; VAR status : Status ) : BOOLEAN;
+PROCEDURE intValue ( node : Node; VAR status : Status ) : LONGINT;
+PROCEDURE realValue ( node : Node; VAR status : Status ) : LONGREAL;
+PROCEDURE stringValue ( node : Node; VAR status : Status ) : UniStringT;
+PROCEDURE GetData
+ ( node : Node;
+   VAR buf : ARRAY OF BYTE; VAR len : CARDINAL; VAR status : Status );
+
+END Dict.
+```
+
+## DictCodec
+
+```modula-2
+DEFINITION MODULE DictCodec;
+
+(* Registry and Dispatch Manager for Dict Codecs *)
+
+FROM SYSTEM IMPORT BYTE;
+FROM Dict IMPORT Node;
+FROM DictCodecType IMPORT Status, Class, Retriever;
+FROM UniString IMPORT UniStringT;
+
+CONST
+  MaxCodecs = 16;
+
+(* ---------------------------------------------------------------------------
+ * Codec Activation, Registration & Introspection
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE SetCurrent
+  ( name : ARRAY OF CHAR;
+    VAR status : Status );
+
+PROCEDURE Register
+  ( name      : ARRAY OF CHAR;
+    suffix    : ARRAY OF CHAR;
+    class     : Class;
+    retriever : Retriever;
+    VAR status : Status );
+
+PROCEDURE Remove
+  ( name : ARRAY OF CHAR;
+    VAR status : Status );
+
+PROCEDURE registeredCount () : CARDINAL;
+
+PROCEDURE isRegistered ( name : ARRAY OF CHAR ) : BOOLEAN;
+
+PROCEDURE current ( VAR name : ARRAY OF CHAR ) : BOOLEAN;
+
+PROCEDURE classOf
+  ( name : ARRAY OF CHAR;
+    VAR class : Class;
+    VAR status : Status );
+
+PROCEDURE suffixOf
+  ( name   : ARRAY OF CHAR;
+    VAR suffix : ARRAY OF CHAR;
+    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Encoding & Decoding Operations
+ * (Pass "" for format to use the currently active codec)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE encodedLength
+  ( root : Node;
+    format : ARRAY OF CHAR;
+    VAR status : Status ) : CARDINAL64;
+
+PROCEDURE DecodeBytes
+  ( data : ARRAY OF BYTE;
+    byteLen : CARDINAL64;
+    format : ARRAY OF CHAR;
+    VAR root : Node;
+    VAR status : Status );
+
+PROCEDURE EncodeBytes
+  ( root : Node;
+    format : ARRAY OF CHAR;
+    VAR buf : ARRAY OF BYTE;
+    VAR bytesWritten : CARDINAL64;
+    VAR status : Status );
+
+PROCEDURE DecodeString
+  ( text : UniStringT;
+    format : ARRAY OF CHAR;
+    VAR root : Node;
+    VAR status : Status );
+
+PROCEDURE EncodeString
+  ( root : Node;
+    format : ARRAY OF CHAR;
+    VAR text : UniStringT;
+    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * File Operations (pass "" for format to use current codec or file extension)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE ReadFile
+  ( path : ARRAY OF CHAR;
+    format : ARRAY OF CHAR;
+    VAR root : Node;
+    VAR status : Status );
+
+PROCEDURE WriteFile
+  ( path : ARRAY OF CHAR;
+    root : Node;
+    format : ARRAY OF CHAR;
+    VAR status : Status );
+
+END DictCodec.
+```
+
+## DictCodecType
+
+```modula-2
+DEFINITION MODULE DictCodecType;
+
+(* Status, Class and Handler Types for Dict Codecs *)
+
+FROM SYSTEM IMPORT BYTE;
+FROM Dict IMPORT Node;
+
+(* ---------------------------------------------------------------------------
+ * Codec Status
+ * ------------------------------------------------------------------------ *)
+
+TYPE Status =
+  ( Success,            (* Operation completed successfully *)
+    UnknownFormat,      (* Format not found in catalog or not registered *)
+    AlreadyRegistered,  (* Codec is already registered *)
+    RegistryFull,       (* Maximum number of registered codecs reached *)
+    InvalidFormat,      (* Empty or malformed format identifier *)
+    InvalidHandler,     (* NIL handler returned by codec retriever *)
+    SyntaxError,        (* Input data is malformed for target format *)
+    TypeMismatch,       (* Dict node kind or codec class unsupported *)
+    FileNotFound,       (* Input file does not exist *)
+    IOError,            (* File read or write error *)
+    InsufficientBuffer, (* Caller byte buffer cannot hold encoded output *)
+    AllocationFailed,   (* Memory allocation failed *)
+    Failure );          (* General codec or underlying OS error *)
+
+(* ---------------------------------------------------------------------------
+ * Codec Class
+ * ------------------------------------------------------------------------ *)
+
+TYPE Class =
+  ( Text,               (* Codec emits UTF-8 text with indentation *)
+    Binary );           (* Codec emits packed binary data *)
+
+(* ---------------------------------------------------------------------------
+ * Codec Decoding Handler
+ * ---------------------------------------------------------------------------
+ * Decoding handlers decode UTF-8 bytes or binary data into a newly allocated
+ * and retained Dict.Node tree and pass status back.
+ * ------------------------------------------------------------------------ *)
+
+TYPE Decoder = PROCEDURE
+  ( (* data      *) ARRAY OF BYTE,
+    (* byteLen   *) CARDINAL64,
+    VAR (* root  *) Node,
+    VAR (* status*) Status );
+
+(* ---------------------------------------------------------------------------
+ * Codec Encoding Handler
+ * ---------------------------------------------------------------------------
+ * Encoding handlers encode a Dict.Node tree into a caller-supplied buffer.
+ * Sets bytesWritten to the number of bytes written on Success.
+ * If the buffer is too small, passes back InsufficientBuffer.
+ * ------------------------------------------------------------------------ *)
+
+TYPE Encoder = PROCEDURE
+  ( (* root             *) Node,
+    VAR (* buf          *) ARRAY OF BYTE,
+    VAR (* bytesWritten *) CARDINAL64,
+    VAR (* status       *) Status );
+
+(* ---------------------------------------------------------------------------
+ * Codec Encoding Result Length Query Handler
+ * ---------------------------------------------------------------------------
+ * Length query handlers compute the exact byte count required to encode
+ * Dict.Node into a buffer and return it, passing status back in status.
+ * ------------------------------------------------------------------------ *)
+
+TYPE LenQuery = PROCEDURE
+  ( (* root       *) Node,
+    VAR (* status *) Status ) : CARDINAL64;
+
+(* ---------------------------------------------------------------------------
+ * Codec Handler Retriever
+ * ------------------------------------------------------------------------ *)
+
+TYPE Retriever = PROCEDURE
+  ( VAR (* encoder  *) Encoder,
+    VAR (* decoder  *) Decoder,
+    VAR (* lenQuery *) LenQuery,
+    VAR (* status   *) Status );
+
+END DictCodecType.
+```
+
+## ASN1Codec
+
+```modula-2
+DEFINITION MODULE ASN1Codec;
+
+(* ASN.1 DER Binary Codec for Dict *)
+
+IMPORT DictCodecType;
+
+CONST
+  Name   = "ASN.1";
+  Suffix = "der";
+  Class  = DictCodecType.Binary;
+
+PROCEDURE GetHandlers
+  ( VAR encoder  : DictCodecType.Encoder;
+    VAR decoder  : DictCodecType.Decoder;
+    VAR lenQuery : DictCodecType.LenQuery;
+    VAR status   : DictCodecType.Status );
+
+END ASN1Codec.
+```
+
+## JSONCodec
+
+```modula-2
+DEFINITION MODULE JSONCodec;
+
+(* RFC 8259 JSON Codec for Dict *)
+
+IMPORT DictCodecType;
+
+CONST
+  Name   = "JSON";
+  Suffix = "json";
+  Class  = DictCodecType.Text;
+
+PROCEDURE GetHandlers
+  ( VAR encoder  : DictCodecType.Encoder;
+    VAR decoder  : DictCodecType.Decoder;
+    VAR lenQuery : DictCodecType.LenQuery;
+    VAR status   : DictCodecType.Status );
+
+END JSONCodec.
+```
+
+## PlistCodec
+
+```modula-2
+DEFINITION MODULE PlistCodec;
+
+(* Modula-2 Property List Codec *)
+
+IMPORT DictCodecType;
+
+CONST
+  Name   = "Plist";
+  Suffix = "plist";
+  Class  = DictCodecType.Text;
+
+PROCEDURE GetHandlers
+  ( VAR encoder  : DictCodecType.Encoder;
+    VAR decoder  : DictCodecType.Decoder;
+    VAR lenQuery : DictCodecType.LenQuery;
+    VAR status   : DictCodecType.Status );
+
+END PlistCodec.
+```
+
+## SExprCodec
+
+```modula-2
+DEFINITION MODULE SExprCodec;
+
+(* S-Expression Codec for Dict *)
+
+IMPORT DictCodecType;
+
+CONST
+  Name   = "S-Expr";
+  Suffix = "sxpr";
+  Class  = DictCodecType.Text;
+
+PROCEDURE GetHandlers
+  ( VAR encoder  : DictCodecType.Encoder;
+    VAR decoder  : DictCodecType.Decoder;
+    VAR lenQuery : DictCodecType.LenQuery;
+    VAR status   : DictCodecType.Status );
+
+END SExprCodec.
+```
+
+## XMLPlistCodec
+
+```modula-2
+DEFINITION MODULE XMLPlistCodec;
+
+(* Apple PLIST 1.0 XML Codec for Dict *)
+
+IMPORT DictCodecType;
+
+CONST
+  Name   = "XML-Plist";
+  Suffix = "xml";
+  Class  = DictCodecType.Text;
+
+PROCEDURE GetHandlers
+  ( VAR encoder  : DictCodecType.Encoder;
+    VAR decoder  : DictCodecType.Decoder;
+    VAR lenQuery : DictCodecType.LenQuery;
+    VAR status   : DictCodecType.Status );
+
+END XMLPlistCodec.
+```
+
 ## MemPools
 
 ```modula-2
@@ -3183,88 +3584,6 @@ PROCEDURE ComposeMessage ( key    : ARRAY OF CHAR;
 END LocalizedString.
 ```
 
-## Dict
-
-```modula-2
-DEFINITION MODULE Dict;
-
-(* Property Dictionary *)
-
-FROM SYSTEM IMPORT BYTE;
-FROM UniString IMPORT UniStringT;
-
-TYPE Status =
-  ( Success,
-    FileNotFound,
-    SyntaxError,
-    TypeMismatch,
-    KeyNotFound,
-    IndexOutOfBounds,
-    InvalidHandler,
-    IOError,
-    AllocationFailed );
-
-TYPE NodeKind =
-  ( DictNode,
-    ArrayNode,
-    StringNode,
-    BoolNode,
-    IntNode,
-    RealNode,
-    DataNode );
-
-TYPE Node; (* OPAQUE *)
-
-(* Lifecycle & Reference Counting *)
-
-PROCEDURE new ( VAR status : Status ) : Node;
-PROCEDURE Retain ( VAR node : Node );
-PROCEDURE Release ( VAR node : Node );
-
-(* Introspection *)
-
-PROCEDURE kind ( node : Node ) : NodeKind;
-PROCEDURE count ( node : Node ) : CARDINAL;
-
-(* Dictionary Operations *)
-
-PROCEDURE valueForKey
-  ( dict : Node; key : ARRAY OF CHAR; VAR status : Status ) : Node;
-PROCEDURE SetValueForKey
-  ( dict : Node; key : ARRAY OF CHAR; val : Node; VAR status : Status );
-PROCEDURE RemoveValueForKey
-  ( dict : Node; key : ARRAY OF CHAR; VAR status : Status );
-
-(* Array Operations *)
-
-PROCEDURE newArray ( VAR status : Status ) : Node;
-PROCEDURE elementAtIndex
-  ( array : Node; index : CARDINAL; VAR status : Status ) : Node;
-PROCEDURE AppendElement ( array : Node; elem : Node; VAR status : Status );
-PROCEDURE RemoveElementAtIndex
-  ( array : Node; index : CARDINAL; VAR status : Status );
-
-(* Other Node Constructors *)
-
-PROCEDURE newString ( str : UniStringT; VAR status : Status ) : Node;
-PROCEDURE newBool ( val : BOOLEAN; VAR status : Status ) : Node;
-PROCEDURE newInt ( val : LONGINT; VAR status : Status ) : Node;
-PROCEDURE newReal ( val : LONGREAL; VAR status : Status ) : Node;
-PROCEDURE newData
-  ( buf : ARRAY OF BYTE; len : CARDINAL; VAR status : Status ) : Node;
-
-(* Scalar Getters *)
-
-PROCEDURE boolValue ( node : Node; VAR status : Status ) : BOOLEAN;
-PROCEDURE intValue ( node : Node; VAR status : Status ) : LONGINT;
-PROCEDURE realValue ( node : Node; VAR status : Status ) : LONGREAL;
-PROCEDURE stringValue ( node : Node; VAR status : Status ) : UniStringT;
-PROCEDURE GetData
- ( node : Node;
-   VAR buf : ARRAY OF BYTE; VAR len : CARDINAL; VAR status : Status );
-
-END Dict.
-```
 
 ## Exceptions
 
