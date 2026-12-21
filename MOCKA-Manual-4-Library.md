@@ -19,6 +19,9 @@
 - [Threads](#threads)
 - [libc](#libc)
 
+### Internet & Web
+- [Curl](#curl)
+
 ### Memory Management
 - [MemPools](#mempools)
 - [Storage](#storage)
@@ -1088,6 +1091,103 @@ PROCEDURE getcwd(buf: ADDRESS; size: CARDINAL): ADDRESS;
 PROCEDURE rename(oldpath, newpath: ADDRESS): INTEGER;
 
 END libc.
+```
+
+## Curl
+
+```modula-2
+DEFINITION MODULE Curl;
+
+(* MOCKA High-level Interface to libcurl *)
+
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+FROM UniString IMPORT UniStringT;
+
+(* ---------------------------------------------------------------------------
+ * Status, HTTP Methods & Opaque Handle Types
+ * ------------------------------------------------------------------------ *)
+
+TYPE
+  Status = (
+    Success,             (* Operation completed successfully *)
+    InvalidHandle,       (* NIL or uninitialized Session or HeaderList *)
+    UnsupportedProtocol, (* URL scheme not supported by libcurl *)
+    UrlMalformed,        (* Syntax error in URL *)
+    ResolveFailed,       (* Could not resolve host or proxy *)
+    ConnectionRefused,   (* Failed to connect to host or proxy *)
+    TimedOut,            (* Operation timed out *)
+    OutOfMemory,         (* Memory allocation failed *)
+    EncodingError,       (* Invalid Unicode or UTF-8 sequence *)
+    TransferFailed       (* General libcurl transfer or option error *)
+  );
+
+  Method = ( Get, Post, Put, Delete, Head, Patch );
+
+  Session;     (* OPAQUE *)
+  HeaderList;  (* OPAQUE *)
+
+(* ---------------------------------------------------------------------------
+ * Callback Function Signature for Streaming Write
+ * ---------------------------------------------------------------------------
+ * DataProc (chunkBytes, byteCount, userData) : bytesHandled
+ * ------------------------------------------------------------------------ *)
+
+  DataProc = PROCEDURE ( ARRAY OF BYTE, CARDINAL64, ADDRESS ) : CARDINAL64;
+
+(* ---------------------------------------------------------------------------
+ * Global & Session Lifecycle
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE Init ( VAR status : Status );
+PROCEDURE Shutdown;
+
+PROCEDURE Open ( VAR session : Session; VAR status : Status );
+PROCEDURE Close ( VAR session : Session; VAR status : Status );
+PROCEDURE Reset ( session : Session; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Request Configuration (accepts both ARRAY OF CHAR and ARRAY OF UNICHAR)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE SetUrl ( session : Session; url : ARRAY OF UNICHAR; VAR status : Status );
+PROCEDURE SetMethod ( session : Session; method : Method; VAR status : Status );
+PROCEDURE SetBodyText ( session : Session; body : ARRAY OF UNICHAR; VAR status : Status );
+PROCEDURE SetBodyBytes ( session : Session; data : ARRAY OF BYTE; len : CARDINAL64; VAR status : Status );
+PROCEDURE SetUserAgent ( session : Session; agent : ARRAY OF UNICHAR; VAR status : Status );
+PROCEDURE SetTimeout ( session : Session; timeoutMs : CARDINAL; VAR status : Status );
+PROCEDURE SetFollowRedirects ( session : Session; enable : BOOLEAN; maxRedirects : CARDINAL; VAR status : Status );
+PROCEDURE SetVerifySSL ( session : Session; verifyPeer, verifyHost : BOOLEAN; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * HTTP Header List Management
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE NewHeaders ( VAR headers : HeaderList; VAR status : Status );
+PROCEDURE AddHeader ( headers : HeaderList; line : ARRAY OF UNICHAR; VAR status : Status );
+PROCEDURE SetHeaders ( session : Session; headers : HeaderList; VAR status : Status );
+PROCEDURE FreeHeaders ( VAR headers : HeaderList );
+
+(* ---------------------------------------------------------------------------
+ * Execution & Response Capture
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE SetWriteCallback ( session : Session; cb : DataProc; userData : ADDRESS; VAR status : Status );
+PROCEDURE Perform ( session : Session; VAR status : Status );
+
+(* Convenience helpers: execute request and capture full response *)
+
+PROCEDURE FetchString ( session : Session; VAR body : UniStringT; VAR httpCode : INTEGER; VAR status : Status );
+PROCEDURE FetchBytes ( session : Session; VAR buf : ARRAY OF BYTE; VAR got : CARDINAL64; VAR httpCode : INTEGER; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Transfer Inspection & Diagnostics
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE GetResponseCode ( session : Session; VAR httpCode : INTEGER; VAR status : Status );
+PROCEDURE GetTotalTime ( session : Session; VAR seconds : LONGREAL; VAR status : Status );
+PROCEDURE GetErrorMessage ( session : Session; VAR msg : ARRAY OF UNICHAR );
+
+END Curl.
 ```
 
 ## MemPools
