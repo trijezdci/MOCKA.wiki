@@ -34,7 +34,7 @@ Under the **LP64** data model, the traditional Modula-2 whole-number types are d
 The type `BYTE`, exported from module `SYSTEM`, represents an individually addressable 8-bit storage unit (synonymous with `WORD`). No operations other than assignment are defined on `BYTE`. If a formal parameter is of type `BYTE`, the corresponding actual parameter may be of any 1-byte type. If a formal parameter is an open array `ARRAY OF BYTE`, the actual parameter may be of any type.
 
 ### 3.1.4 Type `UNICHAR`
-The type `UNICHAR` is a 32-bit Unicode character type, representing the full Unicode character set with range [0u0 .. 0u10FFF]. Type `CHAR` is upwards compatible with type `UNICHAR` but the reverse requires explicit type conversion (e.g. unichar :: CHAR).
+The type `UNICHAR` is a 32-bit Unicode character type, representing the full Unicode character set with range `[0u0 .. 0u10FFF]`. Type `CHAR` is upwards compatible with type `UNICHAR` but the reverse requires explicit type conversion, e.g. `unichar :: CHAR`.
 
 ### 3.1.5 Operators and Type Conversion
 * **Type Conversion Operator:** The `::` operator converts an expression to a specified target type, e.g. `expr :: TargetType`.
