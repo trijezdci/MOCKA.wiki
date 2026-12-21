@@ -330,7 +330,7 @@ PROCEDURE Close ( VAR dir : DirStream );
 
 (* Invokes <action> for each entry in <path>, excluding "." and "..",
    until all entries have been visited or <action> returns FALSE. *)
-PROCEDURE WithEachEntryDo
+PROCEDURE WithEntriesDo
   ( path        : ARRAY OF CHAR;
     action      : EntryHandler;
     VAR visited : CARDINAL32;
