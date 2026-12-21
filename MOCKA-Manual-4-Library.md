@@ -23,6 +23,7 @@
 - [libc](#libc)
 
 ### Internet & Web
+- [DNS](#dns)
 - [Curl](#curl)
 
 ### Databases
@@ -1257,6 +1258,115 @@ PROCEDURE getcwd(buf: ADDRESS; size: CARDINAL): ADDRESS;
 PROCEDURE rename(oldpath, newpath: ADDRESS): INTEGER;
 
 END libc.
+```
+
+## DNS
+
+```modula-2
+DEFINITION MODULE DNS;
+
+(* MOCKA Domain Name System Interface *)
+
+FROM Sockets IMPORT Family;
+
+(* ---------------------------------------------------------------------------
+ * Constants & String Types
+ * ------------------------------------------------------------------------ *)
+
+CONST
+  MaxDomainNameLength = 255; (* RFC 1035 maximum FQDN length *)
+  MaxIPAddressLength  = 45;  (* INET6_ADDRSTRLEN - 1 (46 bytes with NUL) *)
+  MaxTextRecordLength = 255; (* Single TXT character-string limit *)
+
+TYPE
+  DomainName = ARRAY [0 .. MaxDomainNameLength] OF CHAR;
+  IPAddress  = ARRAY [0 .. MaxIPAddressLength] OF CHAR;
+  TextRecord = ARRAY [0 .. MaxTextRecordLength] OF CHAR;
+
+(* ---------------------------------------------------------------------------
+ * Status & Resource Record Types
+ * ------------------------------------------------------------------------ *)
+
+TYPE
+  Status =
+    ( Success,          (* Resolution succeeded *)
+      HostNotFound,     (* Domain name does not exist (NXDOMAIN / EAI_NONAME) *)
+      NoData,           (* Valid domain name, but no records of requested type *)
+      TryAgain,         (* Temporary name server failure (EAI_AGAIN / TRY_AGAIN) *)
+      ServerFailure,    (* Non-recoverable name server failure (SERVFAIL) *)
+      InvalidName,      (* Malformed hostname or IP address string *)
+      NotSupported,     (* Address family or record type not supported *)
+      BufferTooSmall,   (* Output buffer cannot hold resolved name or data *)
+      AllocationFailed, (* Memory allocation failed *)
+      Failure );        (* General underlying resolver error *)
+
+  AddressRecord = RECORD
+    family : Family;
+    addr   : IPAddress;
+  END;
+
+  MXRecord = RECORD
+    preference : CARDINAL16;
+    exchange   : DomainName;
+  END;
+
+  SRVRecord = RECORD
+    priority : CARDINAL16;
+    weight   : CARDINAL16;
+    port     : CARDINAL16;
+    target   : DomainName;
+  END;
+
+(* ---------------------------------------------------------------------------
+ * Forward & Reverse Host Resolution (getaddrinfo / getnameinfo)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE ResolveHost
+  ( hostname : ARRAY OF CHAR;
+    family : Family;
+    VAR addrs : ARRAY OF AddressRecord;
+    VAR count : CARDINAL32;
+    VAR status : Status );
+
+PROCEDURE ResolveAddress
+  ( ipAddr : ARRAY OF CHAR;
+    VAR hostname : DomainName;
+    VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Resource Record Queries (res_nquery / dn_expand)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE QueryCanonicalName
+  ( domain : ARRAY OF CHAR;
+    VAR cname : DomainName;
+    VAR status : Status );
+
+PROCEDURE QueryNameServers
+  ( domain : ARRAY OF CHAR;
+    VAR servers : ARRAY OF DomainName;
+    VAR count : CARDINAL32;
+    VAR status : Status );
+
+PROCEDURE QueryTextRecords
+  ( domain : ARRAY OF CHAR;
+    VAR records : ARRAY OF TextRecord;
+    VAR count : CARDINAL32;
+    VAR status : Status );
+
+PROCEDURE QueryMX
+  ( domain : ARRAY OF CHAR;
+    VAR records : ARRAY OF MXRecord;
+    VAR count : CARDINAL32;
+    VAR status : Status );
+
+PROCEDURE QuerySRV
+  ( service : ARRAY OF CHAR; (* e.g. "_http._https://example.com" *)
+    VAR records : ARRAY OF SRVRecord;
+    VAR count : CARDINAL32;
+    VAR status : Status );
+
+END DNS.
 ```
 
 ## Curl
