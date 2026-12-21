@@ -35,8 +35,8 @@
 - [DictCodec](#dictcodec)
 - [DictCodecType](#dictcodectype)
 - [ASN1Codec](#asn1codec)
-- [JASONCodec](#jasoncodec)
-- [PlistCodec](#jasoncodec)
+- [JSONCodec](#jsoncodec)
+- [PlistCodec](#jsoncodec)
 - [SExprCodec](#sexprcodec)
 - [XMLPlistCodec](#xmlplistcodec)
 
@@ -1930,9 +1930,15 @@ TYPE NodeKind =
     BoolNode,
     IntNode,
     RealNode,
-    DataNode );
+    DataNode,
+    NullNode );
 
 TYPE Node; (* OPAQUE *)
+
+
+TYPE EntryHandler = PROCEDURE
+  ( (* key *) ARRAY OF CHAR, (* val *) Node ) : BOOLEAN;
+
 
 (* Lifecycle & Reference Counting *)
 
@@ -1971,8 +1977,9 @@ PROCEDURE newInt ( val : LONGINT; VAR status : Status ) : Node;
 PROCEDURE newReal ( val : LONGREAL; VAR status : Status ) : Node;
 PROCEDURE newData
   ( buf : ARRAY OF BYTE; len : CARDINAL; VAR status : Status ) : Node;
+PROCEDURE newNull ( VAR status : Status ) : Node;
 
-(* Scalar Getters *)
+(* Scalar Retrievers *)
 
 PROCEDURE boolValue ( node : Node; VAR status : Status ) : BOOLEAN;
 PROCEDURE intValue ( node : Node; VAR status : Status ) : LONGINT;
@@ -1981,6 +1988,14 @@ PROCEDURE stringValue ( node : Node; VAR status : Status ) : UniStringT;
 PROCEDURE GetData
  ( node : Node;
    VAR buf : ARRAY OF BYTE; VAR len : CARDINAL; VAR status : Status );
+
+(* Iterator *)
+
+PROCEDURE WithEntriesDo
+  ( dict : Node;
+    action : EntryHandler;
+    VAR status : Status );
+
 
 END Dict.
 ```
