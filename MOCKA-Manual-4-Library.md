@@ -1270,23 +1270,55 @@ END Char.
 ```modula-2
 DEFINITION MODULE Unichar;
 
-(* UNICHAR Type *)
+(* Character tests and conversions *)
 
-(* Highest Code Point *)
+(* Tests *)
 
-CONST MaxCodePoint = 1114111;
+PROCEDURE isControl ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a control code, otherwise FALSE. *)
 
-(* UNICHAR Type *)
+PROCEDURE isDigit ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a digit, otherwise FALSE. *)
 
-TYPE UNICHAR = CARDINAL32 [0 .. MaxCodePoint];
+PROCEDURE isAtoF ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a base-16 digit, otherwise FALSE. *)
 
-(* ---------------------------------------------------------------------------
- * function UCHR( value )
- * ---------------------------------------------------------------------------
- * Returns the UNICHAR code point for value.
- * ------------------------------------------------------------------------ *)
+PROCEDURE isLetter ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a letter, otherwise FALSE. *)
 
-PROCEDURE UCHR ( val : CARDINAL ) : UNICHAR;
+PROCEDURE isUpper ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is an uppercase letter, otherwise FALSE. *)
+
+PROCEDURE isLower ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is a lowercase letter, otherwise FALSE. *)
+
+PROCEDURE isAlphaNum ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is alpha-numeric, otherwise FALSE. *)
+
+PROCEDURE isPrintable ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is printable, otherwise FALSE. *)
+
+PROCEDURE isQuotable ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is quotable, otherwise FALSE. *)
+
+PROCEDURE isEscapable ( ch : UNICHAR ) : BOOLEAN;
+(* Returns TRUE if ch is escapable, otherwise FALSE. *)
+
+(* Conversions *)
+
+PROCEDURE toUpper ( ch : UNICHAR ) : UNICHAR;
+(* Returns the uppercase equivalent of ch if ch is a lowercase letter.
+   Otherwise returns ch. *)
+
+PROCEDURE ToUpper ( VAR ch : UNICHAR );
+(* Replaces ch with its uppercase equivalent if ch is a lowercase letter. *)
+
+PROCEDURE toLower ( ch : UNICHAR ) : UNICHAR;
+(* Returns the lowercase equivalent of ch if ch is an uppercase letter.
+   Otherwise returns ch. *)
+
+PROCEDURE ToLower ( VAR ch : UNICHAR );
+(* Replaces ch with its lowercase equivalent if ch is a uppercase letter. *)
 
 END Unichar.
 ```
@@ -1499,14 +1531,6 @@ PROCEDURE isEq ( chrArr1, chrArr2 : ARRAY OF CHAR ) : BOOLEAN;
 PROCEDURE rank ( chrArr1, chrArr2 : ARRAY OF CHAR ) : Ordering;
 
 (* ---------------------------------------------------------------------------
- * function:  CharArr.length( chrArr )
- * ---------------------------------------------------------------------------
- *
- * Returns the length of the character string <chrArr>. *)
-
-PROCEDURE length ( chrArr : ARRAY OF CHAR ) : CARDINAL;
-
-(* ---------------------------------------------------------------------------
  * function:  CharArr.TrimWhitespace( chrArr )
  * ---------------------------------------------------------------------------
  *
@@ -1668,14 +1692,6 @@ PROCEDURE isEq ( chrArr1, chrArr2 : ARRAY OF UNICHAR ) : BOOLEAN;
  * using the prevailing collation order setting in module Collation. *)
 
 PROCEDURE rank ( chrArr1, chrArr2 : ARRAY OF UNICHAR ) : Ordering;
-
-(* ---------------------------------------------------------------------------
- * function:  UniCharArr.length( chrArr )
- * ---------------------------------------------------------------------------
- *
- * Returns the length of the character string <chrArr>. *)
-
-PROCEDURE length ( chrArr : ARRAY OF UNICHAR ) : CARDINAL;
 
 (* ---------------------------------------------------------------------------
  * function:  UniCharArr.TrimWhitespace( chrArr )
@@ -2361,11 +2377,11 @@ PROCEDURE GetUniCharArray ( key : ARRAY OF CHAR;
                             VAR chrArr : ARRAY OF UNICHAR;
                             VAR status : Status );
 
-(* Format localised message for <key> substituting %1 to %9 from <args> *)
-PROCEDURE FormatMessage ( key    : ARRAY OF CHAR;
-                          args   : ARRAY OF UniStringT;
-                      VAR result : ARRAY OF UNICHAR;
-                      VAR status : Status );
+(* Compose localised message for <key> substituting %1 to %9 from <args> *)
+PROCEDURE ComposeMessage ( key    : ARRAY OF CHAR;
+                           args   : ARRAY OF UniStringT;
+                       VAR result : ARRAY OF UNICHAR;
+                       VAR status : Status );
 
 END LocalizedString.
 ```
