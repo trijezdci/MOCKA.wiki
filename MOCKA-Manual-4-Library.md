@@ -90,13 +90,57 @@ END Arguments.
 ```modula-2
 DEFINITION MODULE Clock;
 
-   PROCEDURE ResetClock;
+(* MOCKA Interface to Process CPU Time, Monotonic Timers & Wall Clock *)
 
-   PROCEDURE UserTime() : INTEGER;
-      (* Return user time since last 'ResetClock' *)
+(* ---------------------------------------------------------------------------
+ * Status
+ * ------------------------------------------------------------------------ *)
 
-   PROCEDURE SystemTime() : INTEGER;
-      (* Return system time since last 'ResetClock' *)
+TYPE Status =
+  ( Success,          (* Operation completed successfully *)
+    Interrupted,      (* Sleep interrupted by a signal (EINTR) *)
+    InvalidValue,     (* Out-of-range duration or unsupported clock *)
+    Failure );        (* Underlying OS clock error *)
+
+(* ---------------------------------------------------------------------------
+ * Timespec
+ * ------------------------------------------------------------------------ *)
+
+TYPE Timespec = RECORD
+  seconds     : INTEGER64;
+  nanoseconds : CARDINAL32; (* 0 .. 999'999'999 *)
+END; (* Timespec *)
+
+(* ---------------------------------------------------------------------------
+ * Legacy Process CPU Time (since program start or last ResetClock)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE ResetClock;
+PROCEDURE UserTime () : INTEGER;
+PROCEDURE SystemTime () : INTEGER;
+
+(* ---------------------------------------------------------------------------
+ * High-Resolution Monotonic Clock (CLOCK_MONOTONIC)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE monotonicNanoseconds () : CARDINAL64;
+PROCEDURE monotonicMilliseconds () : CARDINAL64;
+PROCEDURE GetMonotonicTime ( VAR ts : Timespec; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * Wall-Clock Time (CLOCK_REALTIME, Unix Epoch 1970-01-01T00:00:00Z)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE wallMilliseconds () : CARDINAL64;
+PROCEDURE GetWallTime ( VAR ts : Timespec; VAR status : Status );
+
+(* ---------------------------------------------------------------------------
+ * High-Resolution Sleep (nanosleep wrapper)
+ * ------------------------------------------------------------------------ *)
+
+PROCEDURE SleepMilliseconds ( ms : CARDINAL; VAR status : Status );
+PROCEDURE SleepMicroseconds ( us : CARDINAL64; VAR status : Status );
+PROCEDURE SleepNanoseconds ( ns : CARDINAL64; VAR status : Status );
 
 END Clock.
 ```
