@@ -285,6 +285,16 @@ DEFINITION MODULE FileSystem;
 
 (* File System Access library *)
 
+TYPE Status =
+  ( Success,
+    FileNotFound,
+    PermissionDenied,
+    BufferTooSmall,
+    NotASymLink,
+    AlreadyExists,
+    NotEmpty,
+    Failure );
+
 TYPE Access = ( Read, Write, Execute );
 
 TYPE AccessFlags = SET OF Access;
@@ -346,7 +356,7 @@ PROCEDURE ReadSymLink
 
 PROCEDURE ResolvePath
   ( path : ARRAY OF CHAR;
-    VAR resPath : ARRAY OF CHAR; VAR s : Status )
+    VAR resPath : ARRAY OF CHAR; VAR s : Status );
 
 PROCEDURE CreateHardLink
   ( existingPath, newPath : ARRAY OF CHAR; VAR s : Status );
