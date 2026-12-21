@@ -189,7 +189,7 @@ MOCKA `amd64(PIM)` uses standard IEEE 754 single-precision (`REAL`, 32-bit) and 
 * **`WITH` Nesting Depth:** Up to 16 `WITH` statements may be nested simultaneously.
 * **`CASE` Label Span:** The difference between the largest and smallest ordinal values of labels in a `CASE` statement must not exceed 2048 (`ORD(max) - ORD(min) <= 2048`). Larger sparse ranges should be split across multiple `CASE` statements or rewritten using `IF-ELSIF`.
 * **Type Transfer Size Equality:** `SYSTEM.CAST(T, x)` requires `SIZE(T) = SIZE(x)`.
-* **String Constants and `0u0` Termination:** String literals are automatically `0u0`-terminated by the compiler. Because the terminating `0u0` is excluded from the string's logical length, accessing `s[HIGH(s) + 1]` on an open array parameter will trigger an index bounds error when `%index` is active. Use `HIGH(s)` to determine the upper bound of open array string parameters.
+* **String Constants and `NUL` Termination:** String literals are automatically `0u0`-terminated by the compiler. Because the terminating `0u0` is excluded from the string's logical length, accessing `s[HIGH(s) + 1]` on an open array parameter will trigger an index bounds error when `%index` is active. Use `HIGH(s)` to determine the upper bound of open array string parameters.
 
 ---
 
