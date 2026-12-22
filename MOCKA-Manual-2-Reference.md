@@ -90,7 +90,7 @@ The MOCKA system can be configured via default parameters in the wrapper script 
 
 ### Command-Line Flags
 
-| Option | Description |
+| Flag | Description |
 | :--- | :--- |
 | `-version` | Print the compiler's name and version number and exit. |
 | `-info` | Display the current options and system installation parameters. |
