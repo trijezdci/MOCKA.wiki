@@ -2084,7 +2084,7 @@ PROCEDURE suffixFor
 
 (* iteration over all registered codecs *)
 
-PROCEDURE WithCodecsDo ( action : CodecHandler );
+PROCEDURE WithCodecsDo ( action : ActionHandler );
 
 (* ---------------------------------------------------------------------------
  * Memory Based Encoding & Decoding
