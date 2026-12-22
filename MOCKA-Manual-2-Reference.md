@@ -31,10 +31,10 @@ Definition modules imported by a compilation unit must have been compiled previo
 A definition module must be compiled before the corresponding implementation module. If a definition module is recompiled, the corresponding implementation module and all units importing the module must be recompiled. The system checks the consistency of configurations. In session mode (i.e., using the interactive environment), the system invokes recompilation automatically.
 
 The compiler invocation may be parameterized with two classes of options:
-* Compiler pragmas
+* Compiler option pragmas
 * System installation and CLI options
 
-Compiler pragmas and options are described in Sections 2.4 and 2.5 below.
+Compiler options and option pragmas are described in Sections 2.4 and 2.5 below.
 
 ---
 
@@ -76,7 +76,7 @@ The commands available in session mode are:
 | `c module` | **Goal:** Compile and generate an object file (`module.o`) for implementation/program module `module`, plus symbol files for all transitively imported modules if missing or obsolete. |
 | `p module` | **Goal:** Compile `module` and all transitively imported modules (if missing or obsolete) and link them into an executable program named `module`. |
 | `<empty>` | Resume processing after editing a file, pursuing the goal specified in the previous `s`, `c`, or `p` command. |
-| `-pragma` | Set or toggle a compiler pragma for the current session (see Section 2.5). |
+| `-option` | Set or toggle a compiler option for the current session (see Section 2.5). |
 | `q` | Quit the interactive MOCKA session. |
 | `command` | Any other input is passed directly to the underlying Unix shell for execution. |
 
