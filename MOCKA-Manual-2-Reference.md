@@ -116,15 +116,13 @@ The `-elf` and `-mach` options are mutually exclusive.
 
 ---
 
-## 2.5 Compiler Pragmas
+## 2.5 Compiler Options
 
-Pragmas are instructions to the compiler used to control code generation, runtime checks, and output behavior. Pragmas may be specified on the command line at system invocation, interactively during a session, or directly inside a Modula-2 source file.
+Compiler options tell the compiler to control code generation, runtime checks, and output behavior. Options may be specified on the command line at system invocation, interactively during a session, or directly inside a Modula-2 source file.
 
-*(Note: Compiler pragmas are specific to MOCKA and are not portable to other Modula-2 implementations.)*
+### Available Options
 
-### Available Pragmas
-
-| Pragma | Default | Description |
+| Option | Default | Description |
 | :--- | :--- | :--- |
 | `range` / `norange` | `range` | Enable or disable runtime range checks on assignments and parameter passing. Out-of-bounds values emit a runtime error and abort execution. |
 | `index` / `noindex` | `index` | Enable or disable runtime array index bounds checks. Out-of-bounds indices emit a runtime error and abort execution. |
@@ -135,16 +133,18 @@ Pragmas are instructions to the compiler used to control code generation, runtim
 | `blip` / `noblip` | `blip` | Enable or disable progress counting of processed procedures during semantic analysis. |
 
 
-### Pragma Syntax
+### Option Pragma Syntax
 
-* **Command line or session mode:** Prefix the pragma with a hyphen:
+* **Command line or session mode:** Prefix the option with a hyphen:
   ```sh
   -norange
   ```
-* **Inside Modula-2 source files:** Prefix the pragma with `%`:
+* **Inside Modula-2 source files:** Enclose the option in within an option pragma:
   ```modula2
-  %norange
+  <*mocka.option=norange*>
   ```
+
+**Note:** Option pragmas are specific to MOCKA and not portable to other Modula-2 implementations.
 
 ---
 
