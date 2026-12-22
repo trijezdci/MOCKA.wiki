@@ -2005,23 +2005,29 @@ END Dict.
 ```modula-2
 DEFINITION MODULE DictCodec;
 
-(* Registry and Dispatch Manager for Dict Codecs *)
+(* Codec Registry and Dispatch Manager for Dict *)
 
 FROM SYSTEM IMPORT BYTE;
 FROM Dict IMPORT Node;
 FROM DictCodecType IMPORT Status, Class, Retriever;
 FROM UniString IMPORT UniStringT;
 
-CONST
-  MaxCodecs = 16;
+(* registry capacity *)
+
+CONST MaxCodecs = 16;
+
+(* codec iteration handler *)
+
+TYPE ActionHandler = PROCEDURE
+  ( (* name   *) ARRAY OF CHAR,
+    (* suffix *) ARRAY OF CHAR,
+    (* class  *) Class ) : BOOLEAN;
 
 (* ---------------------------------------------------------------------------
- * Codec Activation, Registration & Introspection
+ * Codec Registration
  * ------------------------------------------------------------------------ *)
 
-PROCEDURE SetCurrent
-  ( name : ARRAY OF CHAR;
-    VAR status : Status );
+(* codec registration *)
 
 PROCEDURE Register
   ( name      : ARRAY OF CHAR;
@@ -2030,32 +2036,63 @@ PROCEDURE Register
     retriever : Retriever;
     VAR status : Status );
 
+(* codec removal *)
+
 PROCEDURE Remove
   ( name : ARRAY OF CHAR;
     VAR status : Status );
 
-PROCEDURE registeredCount () : CARDINAL;
+(* registration count *)
+
+PROCEDURE count () : CARDINAL;
+
+(* registration status query for codec *)
 
 PROCEDURE isRegistered ( name : ARRAY OF CHAR ) : BOOLEAN;
 
+(* ---------------------------------------------------------------------------
+ * Codec Activation
+ * ------------------------------------------------------------------------ *)
+
+(* codec activation *)
+
+PROCEDURE SetCurrent
+  ( name : ARRAY OF CHAR;
+    VAR status : Status );
+
+(* active codec query *)
+
 PROCEDURE current ( VAR name : ARRAY OF CHAR ) : BOOLEAN;
 
-PROCEDURE classOf
+(* ---------------------------------------------------------------------------
+ * Codec Inspection
+ * ------------------------------------------------------------------------ *)
+
+(* class query for codec *)
+
+PROCEDURE classFor
   ( name : ARRAY OF CHAR;
     VAR class : Class;
     VAR status : Status );
 
-PROCEDURE suffixOf
+(* file suffix query for codec *)
+
+PROCEDURE suffixFor
   ( name   : ARRAY OF CHAR;
     VAR suffix : ARRAY OF CHAR;
     VAR status : Status );
 
+(* iteration over all registered codecs *)
+
+PROCEDURE WithCodecsDo ( action : CodecHandler );
+
 (* ---------------------------------------------------------------------------
- * Encoding & Decoding Operations
- * (Pass "" for format to use the currently active codec)
+ * Memory Based Encoding & Decoding
+ * ---------------------------------------------------------------------------
+ * When "" is passed for format, the currently active codec will be used.
  * ------------------------------------------------------------------------ *)
 
-PROCEDURE encodedLength
+PROCEDURE requiredLength
   ( root : Node;
     format : ARRAY OF CHAR;
     VAR status : Status ) : CARDINAL64;
@@ -2087,7 +2124,9 @@ PROCEDURE EncodeString
     VAR status : Status );
 
 (* ---------------------------------------------------------------------------
- * File Operations (pass "" for format to use current codec or file extension)
+ * File Based Encoding & Decoding
+ * ---------------------------------------------------------------------------
+ * When "" is passed for format, the currently active codec will be used.
  * ------------------------------------------------------------------------ *)
 
 PROCEDURE ReadFile
