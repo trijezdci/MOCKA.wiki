@@ -139,12 +139,12 @@ Compiler options tell the compiler to control code generation, runtime checks, a
   ```sh
   -norange
   ```
-* **Inside Modula-2 source files:** Enclose the option in within an option pragma:
+* **Inside Modula-2 source files:** Enclose the option within an option pragma:
   ```modula2
   <*mocka.option=norange*>
   ```
 
-**Note:** Option pragmas are specific to MOCKA and not portable to other Modula-2 implementations.
+**Note:** Option pragmas are specific to MOCKA and not recognised by other Modula-2 implementations.
 
 ---
 
