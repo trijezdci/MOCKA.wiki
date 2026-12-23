@@ -138,7 +138,7 @@ Figure 1 shows the dependency graph of the sample program (forget about the thin
 Each implementation module depends on the corresponding definition module. The implementation module `green` depends on the definition modules (symbol files) of `black` and `brown`. The definition module `blue` (and because of the transitivity the corresponding implementation module either) depends on the definition module `black`. The program module `red` depends directly on the definition modules `blue` and `green`, and (because of the transitivity) on `black` and `brown`. Suppose that the actual working directory contains all the sources of the sample program. The corresponding symbol and object files are not present neither in the working directory nor in one of the libraries nor in the system library. So the invocation of the MOCKA system
 
 ```sh
-$ mc
+$ mocka
 ```
 
 and the specification of the goal
@@ -250,11 +250,11 @@ You can now use the module `NumericIO` like an ordinary MOCKA module.
 
 The options can be used to embed the MOCKA system into various environments. An example is given here that usually fits into each Unix environment. Note that pathnames and command arguments might differ from system to system.
 
-Let the executable code of the MOCKA system be contained in the file `/usr/local/lib/mocka/sys/Mc`. The Unix shell script `mocka` that invokes the MOCKA system with default parameters could look like this:
+Let the executable code of the MOCKA system be contained in the file `/usr/local/lib/mocka/sys/mocka64`. The Unix shell script `mocka` that invokes the MOCKA system with default parameters could look like this:
 
 ```sh
 MOCKADIR=/usr/local/lib/mocka
-COMPILER=Mc
+COMPILER=mocka64
 export MOCKADIR
 \(MOCKADIR/sys/\)COMPILER \
   -link \$MOCKADIR/sys/link \
@@ -309,7 +309,7 @@ The first pragma enables code generation for runtime range checking for the whol
 
 ```modula2
 MODULE PragmaDemo;
-% range                  (* 1st pragma *)
+<*mocka.option=range*>   (* 1st pragma *)
 VAR x: CARDINAL; y: INTEGER;
 
 PROCEDURE p1;
@@ -318,15 +318,15 @@ BEGIN
 END p1;
 
 PROCEDURE p2;
-% norange                (* 2nd pragma *)
+<*mocka.option=norange*> (* 2nd pragma *)
 BEGIN
   x := y;                (* => no range check *)
 END p2;
 
 PROCEDURE p3;
-% norange                (* 3rd pragma *)
+<*mocka.option=norange*> (* 3rd pragma *)
   PROCEDURE q1;
-  % range                (* 4th pragma *)
+<*mocka.option=range*>   (* 4th pragma *)
   BEGIN (* q1 *)
     x := y;              (* => range check *)
   END q1;
