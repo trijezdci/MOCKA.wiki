@@ -99,11 +99,17 @@ DEFINTION MODULE libc <*FFI="C"*>; (* Foreign function interface to libc *>
 
 ---
 
-## 3.2 Foreign Modules: Accessing Procedures Written in Other Languages
+## 3.2 Foreign Function Interfacing: Accessing APIs of Other Languages
 
-MOCKA allows procedures implemented in other languages (such as C or assembly) to be called from Modula-2 via **Foreign Modules**. A foreign module acts as a definition module without a corresponding Modula-2 implementation module; instead, its object file is produced externally by a C compiler or assembler.
+MOCKA allows procedures implemented in other languages (such as C or assembly) to be called from Modula-2 via **FFI Modules**. An FFI module acts as a definition module without a corresponding Modula-2 implementation module; instead, its object file is produced externally by a C compiler or assembler.
 
-Foreign modules use the header `FOREIGN DEFINITION MODULE` (or `FOREIGN MODULE`). They may declare constants, types, and procedures, but may not define global variables.
+FFI modules place the `<*FFI="C"*>` pragma in the module header.
+
+```modula-2
+DEFINTION MODULE libc <*FFI="C"*>; (* Foreign function interface to libc *>
+```
+
+An FFI module may declare constants, types, and procedures, but it may not define variables.
 
 On AMD x86-64 (Linux, BSD, and macOS), the compiler adheres to the **System V AMD64 ABI** calling conventions. No implicit data conversion is performed between Modula-2 and C parameters:
 
@@ -124,7 +130,7 @@ On AMD x86-64 (Linux, BSD, and macOS), the compiler adheres to the **System V AM
 | Array pointer (`T *`) | `VAR` parameter of `ARRAY` type |
 | `T *, size_t` / `int` | Open array (`ARRAY OF T`), passed as address and `HIGH(array)` |
 
-The pre-compiled object file (`ModuleName.o`) for a foreign module must be placed in the directory where its symbol file (`ModuleName.sym`) resides before linking. See [Appendix C](/trijezdci/MOCKA/wiki/MOCKA-Manual-C-Example-3) for a complete example.
+The pre-compiled object file (`ModuleName.o`) for an FFI module must be placed in the directory where its symbol file (`ModuleName.sym`) resides before linking. See [Appendix C](/trijezdci/MOCKA/wiki/MOCKA-Manual-C-Example-3) for a complete example.
 
 ---
 
