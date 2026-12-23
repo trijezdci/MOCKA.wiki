@@ -92,7 +92,7 @@
 
 ### [Appendix E : Using Compiler Pragmas](/trijezdci/MOCKA/wiki/MOCKA-Manual-Appendix-E)
 
-### [References](User-Manual-:-References)
+### [References](/trijezdci/MOCKA/wiki/MOCKA-Manual-References)
 
 ---
 
