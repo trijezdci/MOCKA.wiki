@@ -69,6 +69,34 @@ Module `SYSTEM` exports additional low-level intrinsic procedures:
 * **Bitwise Operations:** `SYSTEM.BWAND(x, y)`, `SYSTEM.BWOR(x, y)`, `SYSTEM.BWNOT(x)`.
 * **Bitshift Operations:** `SYSTEM.SHL(x, n)` (logical shift left), `SYSTEM.SHR(x, n)` (logical shift right), and `SYSTEM.ASHR(x, n)` (arithmetic shift right).
 
+### 3.1.9 Modern Pragmas
+
+#### 3.1.9.1 Pragma Syntax
+
+Pragma Syntax changed from a `%` prefix to `<*` and `*>` start and end delimiters.
+
+### 3.1.9.1 Option Pragmas
+Compiler options may be set and unset within source files using an implementation specific `option` pragma.
+
+```modula-2
+<*mocka.option=index*>
+```
+
+#### 3.1.9.2 Encoding Pragma
+When characters with code points larger than `0u7F` (decimal value 127) are present in a source file's comments or quotes literals, the encoding should be specified with an `<*ENCODING=...*>` pragma placed before the module header.
+
+```modula-2
+<*ENCODING="UTF8"*> (* specifies Utf8 encoding *)
+<*ENCODING="ISO-8859-1"*> (* specifies Latin-1 encoding *)
+```
+
+#### 3.1.9.3
+When a definition module provides a foreign function interface to an assembly or C ABI, the module should be marked with an `<*FFI="C"*>` pragma. This replaces the legacy `FOREIGN` syntax.
+
+```modula-2
+DEFINTION MODULE libc <*FFI="C"*>; (* Foreign function interface to libc *>
+```
+
 ---
 
 ## 3.2 Foreign Modules: Accessing Procedures Written in Other Languages
