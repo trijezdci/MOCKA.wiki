@@ -7,7 +7,7 @@ MOCKA `amd64(PIM)` implements the Modula-2 programming language as defined in th
 ## 3.1 Extensions and Dialect Changes
 
 ### 3.1.1 Identifiers and Literals
-* **Lowline in Identifiers:** The underscore character (`_`) is treated as a letter and may be used in identifiers.
+* **Lowline in Identifiers:** The underscore character `_` is treated as a letter and may be used in identifiers.
 * **Hexadecimal Literals:** Radix-16 integer literals prefixed with `0x` (e.g., `0xFF`, `0x1000`) are recognised.
 * **Removal of Octal Literals:** Legacy `B`- and `C`-suffixed octal literals have been removed from the language.
 * **Character Codes:** Character code literals consist of radix-16 numbers prefixed with `0u` (e.g. `0u20AC`)
