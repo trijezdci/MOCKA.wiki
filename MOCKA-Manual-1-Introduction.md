@@ -53,5 +53,4 @@ Source and compiled modules can be organized into directory-backed libraries on 
 MOCKA was created between 1988 and 1992 by Friedrich-Wilhelm Schröer, Franz Engelmann, Dirk Schwarz-Hertzner, Helmut Emmelmann, and Jürgen Vollmer at the former GMD research center at the University of Karlsruhe. Following the dissolution of GMD, the open-source i386 release was updated and maintained by Christian Maurer, and since 2018 by Benjamin Kowarsch, who modernized the compiler and ported it to AMD64 in 2026.
 
 ---
-
-[« Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 2 : MOCKA Reference Manual »](/trijezdci/MOCKA/wiki/MOCKA-Manual-2-Reference-Manual)
+[« Table of Contents](/trijezdci/MOCKA/wiki) | [Chapter 2 : MOCKA Reference Manual »](/trijezdci/MOCKA/wiki/MOCKA-Manual-2-Reference)
