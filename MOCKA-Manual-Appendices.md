@@ -224,17 +224,17 @@ void WriteCardArray (unsigned long cardarr[], int high)
 }
 ```
 
-The Modula-2 declarations of those C functions are contained in a foreign module say with the name `NumericIO.md`:
+The Modula-2 declarations of those C functions are contained in an FFI module say with the name `NumericIO.def`:
 
 ```modula2
-FOREIGN MODULE NumericIO;
+DEFINTION MODULE NumericIO <*FFI="C"*>;
   PROCEDURE WriteCard (c : CARDINAL);
   PROCEDURE WriteLn ();
   PROCEDURE WriteCardArray (VAR a : ARRAY OF CARDINAL);
 END NumericIO.
 ```
 
-Note how parameters are passed. MOCKA passes an open array as address and last index (`= HIGH(a)`). This has to be considered in `NumericIO.c`, where `WriteCardArray` has an additional parameter `high`. To use the `FOREIGN MODULE NumericIO.md` you just have to compile the C source file and place the resulting object file in a path where MOCKA looks for it (the current directory or directories specified by the `-d` or `-D` option).
+Note how parameters are passed. MOCKA passes an open array as address and last index (`= HIGH(a)`). This has to be considered in `NumericIO.c`, where `WriteCardArray` has an additional parameter `high`. To use the `FOREIGN MODULE NumericIO.def` you just have to compile the C source file and place the resulting object file in a path where MOCKA looks for it (the current directory or directories specified by the `-d` or `-D` option).
 
 The command sequence might look like this:
 
