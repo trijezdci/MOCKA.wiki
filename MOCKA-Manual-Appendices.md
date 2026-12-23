@@ -227,7 +227,7 @@ void WriteCardArray (unsigned long cardarr[], int high)
 The Modula-2 declarations of those C functions are contained in an FFI module say with the name `NumericIO.def`:
 
 ```modula2
-DEFINTION MODULE NumericIO <*FFI="C"*>;
+DEFINITION MODULE NumericIO <*FFI="C"*>;
   PROCEDURE WriteCard (c : CARDINAL);
   PROCEDURE WriteLn ();
   PROCEDURE WriteCardArray (VAR a : ARRAY OF CARDINAL);
