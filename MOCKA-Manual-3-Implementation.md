@@ -83,7 +83,7 @@ Compiler options may be set and unset within source files using an implementatio
 ```
 
 #### 3.1.9.3 `<*ENCODING*>` Pragma
-When characters with code points larger than `0u7F` (decimal value 127) are present in a source file's comments or quotes literals, the encoding should be specified with an `<*ENCODING=...*>` pragma placed before the module header.
+When characters with code points larger than `0u7F` (decimal value 127) are present in a source file's comments or quoted literals, the encoding should be specified with an `<*ENCODING=...*>` pragma placed before the module header.
 
 ```modula-2
 <*ENCODING="UTF8"*> (* specifies Utf8 encoding *)
