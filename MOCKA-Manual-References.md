@@ -8,4 +8,6 @@ Kowarsch, Benjamin. *On the Maintenance of Classic Modula-2 Compilers*.<br>
 ArXiV.org, 2018. [arXiv:1809.07080](https://arxiv.org/pdf/1809.07080) [cs.PL], 2018.
 DOI: [10.48550/arXiv.1809.07080](https://doi.org/10.48550/arXiv.1809.07080).
 
+---
 
+[« Appendices](/trijezdci/MOCKA/wiki/MOCKA-Manual-Appendices) | [Table of Contents](/trijezdci/MOCKA/wiki)
