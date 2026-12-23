@@ -75,14 +75,14 @@ Module `SYSTEM` exports additional low-level intrinsic procedures:
 
 Pragma Syntax changed from a `%` prefix to `<*` and `*>` start and end delimiters.
 
-### 3.1.9.1 Option Pragmas
+### 3.1.9.2 Option Pragmas
 Compiler options may be set and unset within source files using an implementation specific `option` pragma.
 
 ```modula-2
 <*mocka.option=index*>
 ```
 
-#### 3.1.9.2 Encoding Pragma
+#### 3.1.9.3 Encoding Pragma
 When characters with code points larger than `0u7F` (decimal value 127) are present in a source file's comments or quotes literals, the encoding should be specified with an `<*ENCODING=...*>` pragma placed before the module header.
 
 ```modula-2
@@ -90,7 +90,7 @@ When characters with code points larger than `0u7F` (decimal value 127) are pres
 <*ENCODING="ISO-8859-1"*> (* specifies Latin-1 encoding *)
 ```
 
-#### 3.1.9.3
+#### 3.1.9.4
 When a definition module provides a foreign function interface to an assembly or C ABI, the module should be marked with an `<*FFI="C"*>` pragma. This replaces the legacy `FOREIGN` syntax.
 
 ```modula-2
