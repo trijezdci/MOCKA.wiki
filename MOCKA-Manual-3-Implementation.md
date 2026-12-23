@@ -13,6 +13,7 @@ MOCKA `amd64(PIM)` implements the Modula-2 programming language as defined in th
 * **Character Codes:** Character code literals consist of radix-16 numbers prefixed with `0u` (e.g. `0u20AC`)
 
 ### 3.1.2 Fixed-Width Whole Number Types
+
 MOCKA provides explicit fixed-width unsigned (`CARDINAL`) and signed (`INTEGER`) types:
 
 * `CARDINAL16` (`0 .. 65535`) and `INTEGER16` (`-32768 .. 32767`)
@@ -31,17 +32,21 @@ Under the **LP64** data model, the traditional Modula-2 whole-number types are d
 | `LONGINT` | `INTEGER64` | 64-bit |
 
 ### 3.1.3 Type `BYTE`
+
 The type `BYTE`, exported from module `SYSTEM`, represents an individually addressable 8-bit storage unit (synonymous with `WORD`). No operations other than assignment are defined on `BYTE`. If a formal parameter is of type `BYTE`, the corresponding actual parameter may be of any 1-byte type. If a formal parameter is an open array `ARRAY OF BYTE`, the actual parameter may be of any type.
 
 ### 3.1.4 Type `UNICHAR`
+
 The type `UNICHAR` is a 32-bit Unicode character type, representing the full Unicode character set with range `[0u0 .. 0u10FFF]`. Type `CHAR` is upwards compatible with type `UNICHAR` but the reverse requires explicit type conversion, e.g. `unichar :: CHAR`.
 
 ### 3.1.5 Operators and Type Conversion
+
 * **Type Conversion Operator:** The `::` operator converts an expression to a specified target type, e.g. `expr :: TargetType`.
 * **Type Cast Syntax:** The `TargetType(value)` syntax has been deprecated, its use causes a compile time warning.
 * **Operator Synonyms:** The legacy operator synonyms `~`, `&`, and `<>` have been **removed** from the language.
 
 ### 3.1.6 Private Modules and Re-Export on Import
+
 * **Local Modules:** Local modules have been deprecated, their use causes a compiler warning.
 * **Private Modules (`PRIVATE TO`):** A definition module may restrict visibility to an explicit list of client modules:
 
@@ -57,6 +62,7 @@ IMPORT Foo+, Bar+, Baz;
 ```
 
 ### 3.1.7 Pervasive Procedures
+
 * **TRUNC and FLOAT** are deprecated, their use causes a compiler warning.
 * **Unichar Constructor:** Pervasive function `UCHR()` returns the `UNICHAR` value for a given code point.
 * **String Length:** Pervasive function `LENGTH` returns the length of `CHAR` and `UNICHAR` character arrays.
@@ -64,6 +70,7 @@ IMPORT Foo+, Bar+, Baz;
 * **Truncated Whole-Number Math:** `LOG2(x)`, `POW2(x)`, `LOG10(x)`, and `POW10(x)` for integer/cardinal arguments.
 
 ### 3.1.8 Procedures in Module `SYSTEM`
+
 Module `SYSTEM` exports additional low-level intrinsic procedures:
 * **Unsafe Type Transfer:** `SYSTEM.CAST(T, x)` reinterprets the bit pattern of `x` as type `T` (requires equal storage sizes).
 * **Bitwise Operations:** `SYSTEM.BWAND(x, y)`, `SYSTEM.BWOR(x, y)`, `SYSTEM.BWNOT(x)`.
@@ -76,6 +83,7 @@ Module `SYSTEM` exports additional low-level intrinsic procedures:
 Pragma Syntax changed from a `%` prefix to `<*` and `*>` start and end delimiters.
 
 #### 3.1.9.2 Option Pragmas
+
 Compiler options may be set and unset within source files using an implementation specific `option` pragma.
 
 ```modula-2
@@ -83,6 +91,7 @@ Compiler options may be set and unset within source files using an implementatio
 ```
 
 #### 3.1.9.3 `<*ENCODING*>` Pragma
+
 When characters with code points larger than `0u7F` (decimal value 127) are present in a source file's comments or quoted literals, the encoding should be specified with an `<*ENCODING=...*>` pragma placed before the module header.
 
 ```modula-2
@@ -91,6 +100,7 @@ When characters with code points larger than `0u7F` (decimal value 127) are pres
 ```
 
 #### 3.1.9.4 `<*FFI*>` Pragma
+
 When a definition module provides a foreign function interface to an assembly or C ABI, the module should be marked with an `<*FFI="C"*>` pragma. This replaces the legacy `FOREIGN` syntax.
 
 ```modula-2
