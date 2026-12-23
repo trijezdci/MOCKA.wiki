@@ -27,11 +27,9 @@ The `amd64(PIM)` release (ver2612) supports the following **AMD x86-64** based P
 ### 1.2.2 32-bit i386
 
 The `x86(PIM)` release (ver2610) supports **Intel x86** based Linux operating systems:
-* **32-bit Linux:** ELF binary format with AT&T syntax assembly
+* **32-bit Linux:** ELF binary format with AT&T syntax assembly.
 
-It is the last and final 32-bit release and has feature parity with the current 64-bit release for AMD64 (version 2612).
-
-*Other 32-bit platforms supported in the original 1990s GMD distribution are no longer supported.*
+Version 2610 has support for 64-bit cardinals and integers but lacks Unicode support. It will be the last and final 32-bit release. Other, earlier 32-bit platforms supported by the original 1990s GMD distribution are no longer available and no longer supported.
 
 ## 1.3 Debugger
 
