@@ -98,7 +98,5 @@
 
 ## PDF Version
 
-### Work in Progress
-The typeset PDF edition for `amd64(PIM)` will be generated once all online chapters are complete.
 
-* [Historical 1999 GMD User Manual (PDF)](https://github.com) *(Legacy 32-bit reference)*
+* [MOCKA User Manual 2026 (PDF)](https://github.com/trijezdci/MOCKA/blob/master/amd64(PIM)/docs/MOCKA%20User%20Manual%20(2026).pdf)
