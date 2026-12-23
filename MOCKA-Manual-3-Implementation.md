@@ -75,7 +75,7 @@ Module `SYSTEM` exports additional low-level intrinsic procedures:
 
 Pragma Syntax changed from a `%` prefix to `<*` and `*>` start and end delimiters.
 
-### 3.1.9.2 Option Pragmas
+#### 3.1.9.2 Option Pragmas
 Compiler options may be set and unset within source files using an implementation specific `option` pragma.
 
 ```modula-2
