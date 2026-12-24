@@ -6,6 +6,7 @@
 - [Formatter](#formatter)
 - [SyntaxViz](#syntaxviz)
 - [Delouser](#delouser)
+- [Lomox](#lomox)
 
 ## M2TE
 
@@ -224,6 +225,28 @@ Delouser LegacyModule.mod
 * Saves the original file as `LegacyModule.mod.OLD`
 * Scrubs deprecated PIM3 operators, literals, and casts in `LegacyModule.mod`
 * Reports counts of any remaining local `MODULE` declarations or qualified `SYSTEM` casts
+
+
+## Lomox
+
+### Synopsis
+
+`Lomox` is a command-line utility for extracting local modules from legacy PIM Modula-2 source files into external private API library modules using MOCKA's `PRIVATE TO` syntax.
+
+### Backup Behavior
+
+Before modifying `<filename>`, `Lomox` preserves the original source file as `<filename>.OLD`.
+
+### Example
+
+```sh
+Lomox LegacyModule.mod
+```
+
+* Saves the original file as `LegacyModule.mod.OLD`
+* Creates a private library for any common shared objects
+* Creates a private library for every top level local module found
+* removes shared objects and local modules from the host module and inserts imports
 
 
 ---
